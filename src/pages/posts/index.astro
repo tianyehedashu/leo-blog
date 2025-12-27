@@ -1,0 +1,124 @@
+---
+import Base from '@/layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { formatDate } from '@/lib/utils';
+
+const posts = (await getCollection('posts'))
+  .filter(post => !post.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+// Group by year
+const postsByYear = posts.reduce((acc, post) => {
+  const year = post.data.pubDate.getFullYear();
+  if (!acc[year]) acc[year] = [];
+  acc[year].push(post);
+  return acc;
+}, {} as Record<number, typeof posts>);
+
+const years = Object.keys(postsByYear).map(Number).sort((a, b) => b - a);
+---
+
+<Base title="全部文章" description="浏览所有技术文章">
+  <!-- Hero -->
+  <section class="relative py-16 md:py-24 overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent"></div>
+    <div class="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.02)_1px,transparent_1px)] bg-[size:48px_48px]"></div>
+    
+    <div class="relative w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20">
+      <div class="max-w-3xl">
+        <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6 animate-fade-in">
+          全部文章
+        </h1>
+        <p class="text-xl text-muted-foreground animate-fade-in delay-100">
+          共 <span class="text-primary font-semibold">{posts.length}</span> 篇文章，记录技术探索与思考
+        </p>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Posts -->
+  <section class="w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20 pb-24">
+    {years.map((year, yearIndex) => (
+      <div class="mb-20 last:mb-0">
+        <!-- Year Header -->
+        <div class="flex items-center gap-6 mb-10 animate-fade-in" style={`animation-delay: ${yearIndex * 100}ms`}>
+          <span class="text-6xl md:text-7xl font-bold text-primary/20">{year}</span>
+          <div class="flex-1">
+            <div class="h-px bg-gradient-to-r from-border to-transparent"></div>
+          </div>
+          <span class="text-sm font-medium text-muted-foreground bg-muted px-3 py-1 rounded-full">
+            {postsByYear[year].length} 篇
+          </span>
+        </div>
+        
+        <!-- Posts Grid -->
+        <div class="grid gap-6 md:gap-8">
+          {postsByYear[year].map((post, index) => (
+            <a 
+              href={`/posts/${post.slug}`}
+              class="group relative grid md:grid-cols-[1fr_2fr] gap-6 md:gap-8 p-6 md:p-8 rounded-2xl border bg-card/50 backdrop-blur-sm transition-all duration-300 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-1 animate-fade-in"
+              style={`animation-delay: ${(yearIndex * 100) + (index * 50)}ms`}
+            >
+              <!-- Left: Meta -->
+              <div class="flex flex-row md:flex-col justify-between md:justify-start gap-4">
+                <time class="text-sm text-muted-foreground">{formatDate(post.data.pubDate)}</time>
+                
+                {post.data.featured && (
+                  <span class="inline-flex items-center gap-1 text-xs font-medium text-primary">
+                    <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                    精选
+                  </span>
+                )}
+              </div>
+              
+              <!-- Right: Content -->
+              <div class="space-y-4">
+                <h2 class="text-xl md:text-2xl font-bold tracking-tight group-hover:text-primary transition-colors line-clamp-2">
+                  {post.data.title}
+                </h2>
+                
+                <p class="text-muted-foreground leading-relaxed line-clamp-2">
+                  {post.data.description}
+                </p>
+                
+                <div class="flex flex-wrap items-center gap-4">
+                  <div class="flex flex-wrap gap-3">
+                    {post.data.tags?.slice(0, 3).map((tag) => (
+                      <span class="text-xs text-muted-foreground/70">
+                        {tag}
+                      </span>
+                    ))}
+                    {post.data.tags && post.data.tags.length > 3 && (
+                      <span class="text-xs text-muted-foreground/50">+{post.data.tags.length - 3}</span>
+                    )}
+                  </div>
+                  
+                  <span class="ml-auto inline-flex items-center gap-1 text-sm font-medium text-primary opacity-0 group-hover:opacity-100 transition-all">
+                    阅读
+                    <svg class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    ))}
+    
+    {posts.length === 0 && (
+      <div class="text-center py-32">
+        <div class="inline-flex h-24 w-24 items-center justify-center rounded-full bg-muted mb-8">
+          <svg class="h-12 w-12 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <h2 class="text-2xl font-bold mb-3">暂无文章</h2>
+        <p class="text-muted-foreground text-lg">敬请期待精彩内容...</p>
+      </div>
+    )}
+  </section>
+</Base>

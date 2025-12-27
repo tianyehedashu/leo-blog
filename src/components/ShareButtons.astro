@@ -1,0 +1,162 @@
+---
+interface Props {
+  title: string;
+  url?: string;
+}
+
+const { title, url } = Astro.props;
+const shareUrl = url || Astro.url.href;
+const encodedUrl = encodeURIComponent(shareUrl);
+const encodedTitle = encodeURIComponent(title);
+
+const shareLinks = {
+  weibo: `https://service.weibo.com/share/share.php?url=${encodedUrl}&title=${encodedTitle}`,
+  twitter: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`,
+};
+---
+
+<!-- 极简分享栏 -->
+<div class="flex items-center justify-center gap-1">
+  <span class="text-xs text-muted-foreground/50 mr-2">分享</span>
+  
+  <!-- 复制链接 -->
+  <button 
+    id="copy-link-btn"
+    class="share-icon"
+    title="复制链接"
+    data-url={shareUrl}
+  >
+    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+    </svg>
+  </button>
+
+  <span class="text-border mx-1">·</span>
+
+  <!-- 微信 -->
+  <button 
+    id="wechat-share-btn"
+    class="share-icon"
+    title="微信"
+  >
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 01.213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 00.167-.054l1.903-1.114a.864.864 0 01.717-.098 10.16 10.16 0 002.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 01-1.162 1.178A1.17 1.17 0 014.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 01-1.162 1.178 1.17 1.17 0 01-1.162-1.178c0-.651.52-1.18 1.162-1.18z"/>
+    </svg>
+  </button>
+
+  <!-- 微博 -->
+  <a 
+    href={shareLinks.weibo}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="share-icon"
+    title="微博"
+  >
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M10.098 20.323c-3.977.391-7.414-1.406-7.672-4.02-.259-2.609 2.759-5.047 6.74-5.441 3.979-.394 7.413 1.404 7.671 4.018.259 2.6-2.759 5.049-6.737 5.439l-.002.004zM9.05 17.219c-.384.616-1.208.884-1.829.6-.612-.279-.793-.991-.406-1.593.379-.595 1.176-.861 1.793-.601.622.263.82.972.442 1.594zm1.27-1.627c-.141.237-.449.353-.689.253-.236-.09-.313-.361-.177-.586.138-.227.436-.346.672-.24.239.09.315.36.18.601l.014-.028z"/>
+    </svg>
+  </a>
+
+  <!-- X -->
+  <a 
+    href={shareLinks.twitter}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="share-icon"
+    title="X"
+  >
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+    </svg>
+  </a>
+</div>
+
+<!-- 微信二维码弹窗 -->
+<div id="wechat-qr-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+  <div class="bg-card border rounded-2xl p-6 max-w-xs mx-4 shadow-2xl animate-modal-in">
+    <div class="flex items-center justify-between mb-4">
+      <span class="text-sm font-medium">微信扫码分享</span>
+      <button id="close-qr-modal" class="p-1 hover:bg-muted rounded-lg transition-colors">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div id="qrcode" class="flex justify-center p-3 bg-white rounded-xl"></div>
+    <p class="text-xs text-muted-foreground text-center mt-3">打开微信扫一扫</p>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="share-toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-foreground text-background rounded-full shadow-lg text-sm">
+  <span id="toast-message">已复制</span>
+</div>
+
+<style>
+  .share-icon {
+    @apply p-2 rounded-lg text-muted-foreground/60 transition-all duration-200;
+    @apply hover:text-foreground hover:bg-muted/50;
+  }
+  
+  @keyframes modal-in {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  
+  .animate-modal-in {
+    animation: modal-in 0.15s ease-out;
+  }
+</style>
+
+<script>
+  function generateQRCode(text: string, container: HTMLElement) {
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(text)}&bgcolor=ffffff&color=000000&margin=1`;
+    container.innerHTML = `<img src="${qrUrl}" alt="QR Code" class="w-40 h-40 rounded" loading="lazy" />`;
+  }
+
+  function showToast(message: string) {
+    const toast = document.getElementById('share-toast');
+    const toastMessage = document.getElementById('toast-message');
+    if (toast && toastMessage) {
+      toastMessage.textContent = message;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2000);
+    }
+  }
+
+  async function copyToClipboard(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('已复制');
+    } catch {
+      showToast('复制失败');
+    }
+  }
+
+  const wechatBtn = document.getElementById('wechat-share-btn');
+  const qrModal = document.getElementById('wechat-qr-modal');
+  const closeQrBtn = document.getElementById('close-qr-modal');
+  const qrcodeContainer = document.getElementById('qrcode');
+
+  wechatBtn?.addEventListener('click', () => {
+    if (qrcodeContainer) generateQRCode(window.location.href, qrcodeContainer);
+    qrModal?.classList.remove('hidden');
+  });
+
+  function closeModal() {
+    qrModal?.classList.add('hidden');
+  }
+
+  closeQrBtn?.addEventListener('click', closeModal);
+  qrModal?.addEventListener('click', (e) => {
+    if (e.target === qrModal) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  const copyBtn = document.getElementById('copy-link-btn');
+  copyBtn?.addEventListener('click', () => {
+    copyToClipboard(copyBtn.getAttribute('data-url') || window.location.href);
+  });
+</script>

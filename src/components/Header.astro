@@ -1,0 +1,104 @@
+---
+import ThemeToggle from './ThemeToggle';
+
+const navLinks = [
+  { href: '/', label: '首页' },
+  { href: '/posts', label: '文章' },
+  { href: '/about', label: '关于' },
+];
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" id="main-header">
+  <div class="absolute inset-0 bg-background/60 backdrop-blur-xl border-b border-transparent transition-all duration-300" id="header-bg"></div>
+  
+  <nav class="relative w-full max-w-[1800px] mx-auto flex h-16 md:h-20 items-center justify-between px-6 md:px-12 lg:px-20">
+    <!-- Logo -->
+    <a 
+      href="/" 
+      class="group flex items-center gap-2.5 transition-all hover:opacity-80"
+    >
+      <div class="h-8 w-8 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
+        <span class="text-primary-foreground font-bold text-sm">L</span>
+      </div>
+      <span class="font-semibold tracking-tight">Leo's Blog</span>
+    </a>
+    
+    <!-- Navigation - 居中 -->
+    <div class="absolute left-1/2 -translate-x-1/2 hidden md:flex items-center">
+      <ul class="flex items-center gap-1 rounded-full border bg-background/50 backdrop-blur-sm px-2 py-1.5">
+        {navLinks.map(({ href, label }) => {
+          const isActive = currentPath === href || 
+            (href !== '/' && currentPath.startsWith(href));
+          return (
+            <li>
+              <a 
+                href={href}
+                class:list={[
+                  "px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200",
+                  isActive 
+                    ? "bg-foreground text-background" 
+                    : "text-muted-foreground hover:text-foreground"
+                ]}
+              >
+                {label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+    
+    <!-- Right side -->
+    <div class="flex items-center gap-3">
+      <!-- Mobile menu -->
+      <div class="md:hidden flex items-center gap-1 rounded-full border bg-background/50 backdrop-blur-sm px-1 py-1">
+        {navLinks.map(({ href, label }) => {
+          const isActive = currentPath === href || 
+            (href !== '/' && currentPath.startsWith(href));
+          return (
+            <a 
+              href={href}
+              class:list={[
+                "px-3 py-1 rounded-full text-xs font-medium transition-all",
+                isActive 
+                  ? "bg-foreground text-background" 
+                  : "text-muted-foreground"
+              ]}
+            >
+              {label.slice(0, 2)}
+            </a>
+          );
+        })}
+      </div>
+      
+      <ThemeToggle client:load />
+    </div>
+  </nav>
+</header>
+
+<!-- Spacer -->
+<div class="h-16 md:h-20"></div>
+
+<script>
+  // Header scroll effect
+  const header = document.getElementById('main-header');
+  const headerBg = document.getElementById('header-bg');
+  
+  let lastScroll = 0;
+  
+  window.addEventListener('scroll', () => {
+    const currentScroll = window.scrollY;
+    
+    if (currentScroll > 50) {
+      headerBg?.classList.add('bg-background/80', 'border-border');
+      headerBg?.classList.remove('bg-background/60', 'border-transparent');
+    } else {
+      headerBg?.classList.remove('bg-background/80', 'border-border');
+      headerBg?.classList.add('bg-background/60', 'border-transparent');
+    }
+    
+    lastScroll = currentScroll;
+  });
+</script>

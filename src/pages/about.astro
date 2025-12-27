@@ -1,0 +1,278 @@
+---
+import Base from '@/layouts/Base.astro';
+---
+
+<Base title="关于我" description="了解 Leo">
+  <!-- Hero -->
+  <section class="relative py-20 md:py-32 overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent"></div>
+    <div class="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.02)_1px,transparent_1px)] bg-[size:48px_48px]"></div>
+    
+    <div class="relative w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20">
+      <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+        <!-- Left: Info -->
+        <div class="space-y-8 animate-fade-in">
+          <div class="space-y-4">
+            <span class="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm text-primary">
+              <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+              </span>
+              Building · Thinking · Sharing
+            </span>
+            
+            <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight">
+              Hi, I'm
+              <span class="text-primary">Leo</span> 👋
+            </h1>
+            
+            <p class="text-xl text-muted-foreground leading-relaxed max-w-xl">
+              探索 AI 时代的可能性，用自然语言和代码创造产品。<br/>
+              相信 <span class="text-foreground font-medium">vibe coding</span>，相信想法比工具重要。
+            </p>
+          </div>
+          
+          <div class="flex flex-wrap gap-4">
+            <a 
+              href="/posts" 
+              class="inline-flex items-center gap-2 rounded-full bg-foreground text-background px-6 py-3 font-medium transition-all hover:scale-105"
+            >
+              阅读文章
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </a>
+            <a 
+              href="/rss.xml" 
+              class="inline-flex items-center gap-2 rounded-full border px-6 py-3 font-medium transition-all hover:border-primary hover:text-primary"
+            >
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 5c7.18 0 13 5.82 13 13M6 11a7 7 0 017 7m-6 0a1 1 0 11-2 0 1 1 0 012 0z" />
+              </svg>
+              订阅 RSS
+            </a>
+          </div>
+        </div>
+        
+        <!-- Right: Avatar -->
+        <div class="relative flex justify-center lg:justify-end animate-fade-in delay-200">
+          <div class="relative">
+            <!-- Background glow -->
+            <div class="absolute inset-0 bg-gradient-to-br from-primary/30 to-primary/10 rounded-full blur-3xl scale-110"></div>
+            
+            <!-- Avatar -->
+            <div class="relative h-64 w-64 md:h-80 md:w-80 rounded-full bg-gradient-to-br from-primary to-primary/50 flex items-center justify-center">
+              <span class="text-7xl md:text-8xl font-bold text-primary-foreground">L</span>
+            </div>
+            
+            <!-- Decorative elements -->
+            <div class="absolute -top-4 -right-4 h-16 w-16 rounded-full bg-primary/20 flex items-center justify-center">
+              <span class="text-2xl">✨</span>
+            </div>
+            <div class="absolute -bottom-4 -left-4 h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center">
+              <span class="text-xl">🤖</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Philosophy / What I Believe -->
+  <section class="py-20 md:py-32 border-t">
+    <div class="w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-4xl font-bold tracking-tight mb-4">我相信</h2>
+        <p class="text-muted-foreground text-lg">一些驱动我创造的想法</p>
+      </div>
+      
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+        <!-- Vibe Coding -->
+        <div class="group p-8 rounded-2xl border bg-card/50 space-y-4 animate-fade-in hover:border-primary/50 transition-all">
+          <div class="text-4xl">🎨</div>
+          <h3 class="text-xl font-semibold">Vibe Coding</h3>
+          <p class="text-muted-foreground leading-relaxed">
+            代码不再是障碍。用自然语言描述想法，AI 帮你实现。
+            重要的是你想创造什么，而不是你会什么语言。
+          </p>
+        </div>
+        
+        <!-- AI Native -->
+        <div class="group p-8 rounded-2xl border bg-card/50 space-y-4 animate-fade-in delay-100 hover:border-primary/50 transition-all">
+          <div class="text-4xl">🤖</div>
+          <h3 class="text-xl font-semibold">AI Native</h3>
+          <p class="text-muted-foreground leading-relaxed">
+            AI 不是工具，是搭档。从 Cursor 到 Claude，从工作流自动化到 Agent，
+            拥抱 AI 原生的工作方式。
+          </p>
+        </div>
+        
+        <!-- Think Different -->
+        <div class="group p-8 rounded-2xl border bg-card/50 space-y-4 animate-fade-in delay-200 hover:border-primary/50 transition-all">
+          <div class="text-4xl">💡</div>
+          <h3 class="text-xl font-semibold">Think Different</h3>
+          <p class="text-muted-foreground leading-relaxed">
+            技术服务于想法，不是相反。保持好奇，持续思考，
+            在 AI 时代找到人的独特价值。
+          </p>
+        </div>
+        
+        <!-- Ship Fast -->
+        <div class="group p-8 rounded-2xl border bg-card/50 space-y-4 animate-fade-in delay-300 hover:border-primary/50 transition-all">
+          <div class="text-4xl">🚀</div>
+          <h3 class="text-xl font-semibold">Ship Fast</h3>
+          <p class="text-muted-foreground leading-relaxed">
+            完成比完美更重要。快速验证想法，在迭代中进化。
+            这个博客从想法到上线，只用了一个下午。
+          </p>
+        </div>
+        
+        <!-- Learn in Public -->
+        <div class="group p-8 rounded-2xl border bg-card/50 space-y-4 animate-fade-in delay-400 hover:border-primary/50 transition-all">
+          <div class="text-4xl">📝</div>
+          <h3 class="text-xl font-semibold">Learn in Public</h3>
+          <p class="text-muted-foreground leading-relaxed">
+            把学习过程公开分享。写作是最好的思考，
+            输出倒逼输入，在分享中成长。
+          </p>
+        </div>
+        
+        <!-- Less is More -->
+        <div class="group p-8 rounded-2xl border bg-card/50 space-y-4 animate-fade-in delay-500 hover:border-primary/50 transition-all">
+          <div class="text-4xl">✨</div>
+          <h3 class="text-xl font-semibold">Less is More</h3>
+          <p class="text-muted-foreground leading-relaxed">
+            简约不简单。去掉所有不必要的，留下本质。
+            无论是代码、设计，还是生活。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Current Stack / How I Work -->
+  <section class="py-20 md:py-32 bg-muted/30">
+    <div class="w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20">
+      <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-start">
+        <div class="space-y-8 animate-fade-in">
+          <div class="space-y-4">
+            <h2 class="text-3xl md:text-4xl font-bold tracking-tight">我的工作方式</h2>
+            <p class="text-lg text-muted-foreground leading-relaxed">
+              在 AI 时代，工具链变得前所未有的简单。
+              重要的不是你用什么，而是你创造什么。
+            </p>
+          </div>
+          
+          <div class="space-y-6">
+            <div class="flex items-start gap-4">
+              <div class="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <span class="text-lg">⌨️</span>
+              </div>
+              <div>
+                <h3 class="font-semibold mb-1">Cursor + Claude</h3>
+                <p class="text-muted-foreground text-sm">AI 结对编程，自然语言即代码</p>
+              </div>
+            </div>
+            
+            <div class="flex items-start gap-4">
+              <div class="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <span class="text-lg">🔄</span>
+              </div>
+              <div>
+                <h3 class="font-semibold mb-1">n8n + Automation</h3>
+                <p class="text-muted-foreground text-sm">工作流自动化，让 AI 帮你干活</p>
+              </div>
+            </div>
+            
+            <div class="flex items-start gap-4">
+              <div class="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <span class="text-lg">🌐</span>
+              </div>
+              <div>
+                <h3 class="font-semibold mb-1">Astro + Tailwind</h3>
+                <p class="text-muted-foreground text-sm">极简技术栈，专注内容本身</p>
+              </div>
+            </div>
+            
+            <div class="flex items-start gap-4">
+              <div class="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <span class="text-lg">☁️</span>
+              </div>
+              <div>
+                <h3 class="font-semibold mb-1">Self-hosted</h3>
+                <p class="text-muted-foreground text-sm">自建服务器，掌控自己的数据</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="relative p-8 rounded-2xl border bg-card animate-fade-in delay-100">
+          <div class="space-y-6">
+            <blockquote class="space-y-4">
+              <p class="text-2xl md:text-3xl font-medium italic leading-relaxed">
+                "The best way to predict the future is to invent it."
+              </p>
+              <footer class="flex items-center gap-3">
+                <div class="h-10 w-10 rounded-full bg-muted flex items-center justify-center text-xl">
+                  💻
+                </div>
+                <div>
+                  <p class="font-semibold">Alan Kay</p>
+                  <p class="text-sm text-muted-foreground">计算机科学先驱</p>
+                </div>
+              </footer>
+            </blockquote>
+            
+            <div class="pt-6 border-t">
+              <p class="text-sm text-muted-foreground mb-3">正在探索</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1.5 bg-primary/10 text-primary rounded-full text-sm font-medium">AI Agent</span>
+                <span class="px-3 py-1.5 bg-primary/10 text-primary rounded-full text-sm font-medium">LLM</span>
+                <span class="px-3 py-1.5 bg-primary/10 text-primary rounded-full text-sm font-medium">RAG</span>
+                <span class="px-3 py-1.5 bg-primary/10 text-primary rounded-full text-sm font-medium">MCP</span>
+                <span class="px-3 py-1.5 bg-secondary text-secondary-foreground rounded-full text-sm">Workflow</span>
+                <span class="px-3 py-1.5 bg-secondary text-secondary-foreground rounded-full text-sm">Indie Hacking</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- CTA -->
+  <section class="py-20 md:py-32 border-t">
+    <div class="w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20 text-center">
+      <div class="max-w-2xl mx-auto space-y-8 animate-fade-in">
+        <h2 class="text-3xl md:text-4xl font-bold tracking-tight">
+          Let's Connect
+        </h2>
+        <p class="text-lg text-muted-foreground">
+          有想法？想交流？欢迎通过以下方式联系我
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <a 
+            href="https://github.com" 
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-full border px-6 py-3 font-medium transition-all hover:border-foreground hover:bg-foreground hover:text-background"
+          >
+            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+            </svg>
+            GitHub
+          </a>
+          <a 
+            href="mailto:hello@leodennis.top" 
+            class="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-6 py-3 font-medium transition-all hover:scale-105"
+          >
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            Say Hi
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

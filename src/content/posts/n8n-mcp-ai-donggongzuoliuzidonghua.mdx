@@ -1,0 +1,118 @@
+---
+title: n8n MCP：让 AI 驱动工作流自动化
+description: n8n MCP 让 AI 助手能够直接与 n8n 工作流平台交互，通过自然语言创建、管理和部署自动化工作流。
+pubDate: '2025-12-27'
+tags:
+  - n8n
+  - MCP
+  - 自动化
+  - AI
+  - 工作流
+featured: true
+draft: false
+---
+
+## 什么是 n8n MCP？
+
+n8n MCP (Model Context Protocol) 让 AI 助手能够直接与 n8n 工作流自动化平台交互。简单来说，你可以用自然语言告诉 AI 你想要什么自动化流程，AI 就能帮你在 n8n 中创建、管理和部署工作流。
+
+## 能做什么？
+
+### 工作流管理
+- 用自然语言描述需求，AI 自动生成完整工作流
+- 查询、更新、删除现有工作流
+- 版本管理和回滚
+- 触发执行和查看历史记录
+
+### 节点发现
+- 搜索 541 个可用节点，找到你需要的功能
+- 查看节点的配置选项和使用示例
+- 验证配置的正确性
+
+### 模板系统
+- 从 2700+ 官方模板中查找参考
+- 一键部署模板到你的 n8n 实例
+- 自动修复兼容性问题
+
+## 在 Cursor 中配置
+
+在 Cursor 的设置中添加 MCP 配置：
+
+**Settings → Cursor Settings → MCP → Add new global MCP server**
+
+添加以下配置：
+
+```json
+{
+  "mcpServers": {
+    "n8n-mcp": {
+      "command": "npx",
+      "args": ["-y", "n8n-mcp"],
+      "env": {
+        "N8N_API_URL": "http://your-n8n-url:5678",
+        "N8N_API_KEY": "your-api-key"
+      }
+    }
+  }
+}
+```
+
+将 `N8N_API_URL` 替换为你的 n8n 实例地址，`N8N_API_KEY` 替换为你的 API 密钥。
+
+> **获取 API Key**：在 n8n 中，进入 Settings → API → Create API Key
+
+## 在 Claude Desktop 中配置
+
+编辑 Claude Desktop 配置文件：
+
+- **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`  
+- **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
+
+```json
+{
+  "mcpServers": {
+    "n8n-mcp": {
+      "command": "npx",
+      "args": ["-y", "n8n-mcp"],
+      "env": {
+        "N8N_API_URL": "http://your-n8n-url:5678",
+        "N8N_API_KEY": "your-api-key"
+      }
+    }
+  }
+}
+```
+
+保存后重启 Claude Desktop 即可。
+
+## 在 VS Code 中配置
+
+如果使用 Claude Code 扩展，在 VS Code 设置中找到 MCP 配置项，添加相同的配置即可。
+
+## 使用示例
+
+配置完成后，你可以直接用自然语言与 AI 对话：
+
+- "帮我创建一个工作流，当收到 Webhook 请求时发送邮件通知"
+- "搜索所有和 Slack 相关的节点"
+- "查看我现有的工作流列表"
+- "部署模板 1234 到我的 n8n"
+- "验证这个 HTTP 节点的配置是否正确"
+
+AI 会自动调用 n8n MCP 提供的工具来完成这些操作。
+
+## 支持的客户端
+
+n8n MCP 兼容所有支持 Model Context Protocol 的 AI 客户端：
+
+- **Cursor** - AI 代码编辑器
+- **Claude Desktop** - Anthropic 官方桌面应用
+- **Claude Code** - VS Code 扩展
+- **Windsurf** - AI 驱动的代码编辑器
+- 其他 MCP 兼容客户端
+
+## 参考链接
+
+- [n8n MCP GitHub](https://github.com/czlonkowski/n8n-mcp) - 项目源码和文档
+- [n8n 官网](https://n8n.io/) - n8n 工作流自动化平台
+- [MCP 协议](https://modelcontextprotocol.io/) - Model Context Protocol 官方文档

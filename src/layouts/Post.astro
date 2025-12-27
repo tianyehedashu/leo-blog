@@ -1,0 +1,160 @@
+---
+import Base from './Base.astro';
+import ShareButtons from '@/components/ShareButtons.astro';
+import { formatDate } from '@/lib/utils';
+
+interface Props {
+  title: string;
+  description: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  tags?: string[];
+  heroImage?: string;
+}
+
+const { title, description, pubDate, updatedDate, tags = [], heroImage } = Astro.props;
+---
+
+<Base title={title} description={description} image={heroImage}>
+  <article>
+    <!-- Hero Header - 全宽沉浸式 -->
+    <header class="relative py-16 md:py-24 lg:py-32 overflow-hidden">
+      <!-- 背景 -->
+      <div class="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent"></div>
+      <div class="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.02)_1px,transparent_1px)] bg-[size:48px_48px]"></div>
+      
+      <div class="relative w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20">
+        <div class="max-w-4xl">
+          <!-- Tags -->
+          {tags.length > 0 && (
+            <div class="flex flex-wrap gap-3 mb-6 animate-fade-in">
+              {tags.map((tag) => (
+                <span class="inline-flex items-center rounded-full border border-primary/20 bg-primary/5 text-primary px-4 py-1.5 text-sm font-medium">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+          
+          <!-- Title -->
+          <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] mb-8 animate-fade-in delay-100">
+            {title}
+          </h1>
+          
+          <!-- Meta -->
+          <div class="flex flex-wrap items-center gap-6 text-muted-foreground animate-fade-in delay-200">
+            <div class="flex items-center gap-3">
+              <div class="h-10 w-10 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
+                <span class="text-primary-foreground font-bold">L</span>
+              </div>
+              <div>
+                <p class="font-medium text-foreground">Leo</p>
+              </div>
+            </div>
+            
+            <div class="hidden sm:block w-px h-8 bg-border"></div>
+            
+            <div class="flex flex-wrap items-center gap-4 text-sm">
+              <time datetime={pubDate.toISOString()} class="flex items-center gap-2">
+                <svg class="h-4 w-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                {formatDate(pubDate)}
+              </time>
+              
+              {updatedDate && (
+                <time datetime={updatedDate.toISOString()} class="flex items-center gap-2">
+                  <svg class="h-4 w-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  更新于 {formatDate(updatedDate)}
+                </time>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    
+    <!-- Hero Image -->
+    {heroImage && (
+      <div class="w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20 -mt-8 mb-16 animate-fade-in delay-300">
+        <div class="relative rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl">
+          <img 
+            src={heroImage} 
+            alt={title}
+            class="w-full aspect-[21/9] object-cover"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent"></div>
+        </div>
+      </div>
+    )}
+    
+    <!-- Content - 宽屏阅读 -->
+    <div class="w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20 pb-16">
+      <div class="grid lg:grid-cols-[1fr_280px] gap-12 lg:gap-16">
+        <!-- Main Content -->
+        <div class="min-w-0">
+          <div class="prose-custom max-w-none animate-fade-in delay-300">
+            <slot />
+          </div>
+          
+          <!-- 文章尾部 - 极简 -->
+          <footer class="mt-20 pt-6 border-t">
+            <div class="flex items-center justify-between">
+              <a 
+                href="/posts" 
+                class="group inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <svg class="h-4 w-4 transition-transform group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                </svg>
+                全部文章
+              </a>
+              
+              <ShareButtons title={title} />
+            </div>
+          </footer>
+        </div>
+        
+        <!-- Sidebar - TOC -->
+        <aside class="hidden lg:block">
+          <div class="sticky top-28 space-y-8">
+            <!-- Author Card -->
+            <div class="rounded-2xl border bg-card/50 p-5 space-y-3">
+              <div class="flex items-center gap-3">
+                <div class="h-10 w-10 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
+                  <span class="text-primary-foreground font-bold">L</span>
+                </div>
+                <div>
+                  <p class="font-medium">Leo</p>
+                  <p class="text-xs text-muted-foreground">AI · 技术 · 思考</p>
+                </div>
+              </div>
+              <a 
+                href="/about" 
+                class="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+              >
+                关于我 →
+              </a>
+            </div>
+            
+            <!-- Tags -->
+            {tags.length > 0 && (
+              <div class="space-y-3">
+                <h3 class="text-sm font-medium text-muted-foreground">相关主题</h3>
+                <div class="flex flex-wrap gap-2">
+                  {tags.map((tag) => (
+                    <span class="rounded-full border border-border/50 px-3 py-1 text-xs text-muted-foreground">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+</Base>

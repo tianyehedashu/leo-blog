@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://leodennis.top/sitemap-index.xml
+

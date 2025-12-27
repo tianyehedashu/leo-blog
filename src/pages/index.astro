@@ -1,0 +1,282 @@
+---
+import Base from '@/layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { formatDate } from '@/lib/utils';
+
+const posts = (await getCollection('posts'))
+  .filter(post => !post.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const featuredPost = posts.find(post => post.data.featured);
+const recentPosts = posts.filter(post => post !== featuredPost).slice(0, 5);
+---
+
+<Base title="首页">
+  <!-- Hero - 全屏沉浸式 -->
+  <section class="relative min-h-[90vh] flex items-center justify-center overflow-hidden">
+    <!-- 动态背景 -->
+    <div class="absolute inset-0 bg-gradient-to-br from-background via-background to-primary/5"></div>
+    <div class="absolute inset-0 opacity-30">
+      <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-pulse"></div>
+      <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
+    </div>
+    
+    <!-- 网格线背景 -->
+    <div class="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.03)_1px,transparent_1px)] bg-[size:64px_64px]"></div>
+    
+    <div class="relative w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20 text-center">
+      <div class="space-y-8">
+        <!-- 标签 -->
+        <div class="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm text-primary animate-fade-in">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+          </span>
+          探索 · 创造 · 分享
+        </div>
+        
+        <!-- 主标题 - 超大 -->
+        <h1 class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-bold tracking-tighter animate-fade-in delay-100">
+          <span class="bg-gradient-to-r from-foreground via-foreground to-primary bg-clip-text text-transparent">
+            Think
+          </span>
+          <span class="text-primary">.</span>
+          <br class="md:hidden" />
+          <span class="bg-gradient-to-r from-primary via-primary to-foreground bg-clip-text text-transparent">
+            Different
+          </span>
+          <span class="text-foreground">.</span>
+        </h1>
+        
+        <!-- 副标题 -->
+        <p class="max-w-2xl mx-auto text-xl md:text-2xl text-muted-foreground leading-relaxed animate-fade-in delay-200">
+          Hi，我是 <span class="text-foreground font-medium">Leo</span> 👋
+          <br class="hidden sm:block" />
+          探索 AI 与技术，分享思考与哲思。
+        </p>
+        
+        <!-- CTA -->
+        <div class="flex flex-wrap items-center justify-center gap-4 pt-4 animate-fade-in delay-300">
+          <a 
+            href="/posts" 
+            class="group inline-flex items-center gap-3 rounded-full bg-foreground text-background px-8 py-4 text-lg font-medium transition-all hover:scale-105 hover:shadow-2xl hover:shadow-primary/20"
+          >
+            开始阅读
+            <svg class="h-5 w-5 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </a>
+          <a 
+            href="/about" 
+            class="inline-flex items-center gap-2 rounded-full border-2 border-border px-8 py-4 text-lg font-medium transition-all hover:border-primary hover:text-primary"
+          >
+            关于我
+          </a>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 滚动提示 -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+      <div class="w-6 h-10 rounded-full border-2 border-muted-foreground/30 flex items-start justify-center p-2">
+        <div class="w-1 h-2 rounded-full bg-muted-foreground/50 animate-scroll"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 精选文章 - 全宽大卡片 -->
+  {featuredPost && (
+    <section class="relative py-24 md:py-32 overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent"></div>
+      
+      <div class="relative w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20">
+        <div class="flex items-center gap-4 mb-12">
+          <div class="h-px flex-1 bg-gradient-to-r from-transparent to-border"></div>
+          <span class="text-sm font-medium text-muted-foreground uppercase tracking-widest">精选</span>
+          <div class="h-px flex-1 bg-gradient-to-l from-transparent to-border"></div>
+        </div>
+        
+        <a 
+          href={`/posts/${featuredPost.slug}`}
+          class="group block relative rounded-3xl border bg-card/50 backdrop-blur-sm overflow-hidden transition-all duration-500 hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10"
+        >
+          <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 p-8 md:p-12 lg:p-16">
+            <!-- 左侧内容 -->
+            <div class="flex flex-col justify-center space-y-6">
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-primary/10 text-primary px-3 py-1 text-sm font-medium">
+                  <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                  Featured
+                </span>
+                <time class="text-sm text-muted-foreground">{formatDate(featuredPost.data.pubDate)}</time>
+              </div>
+              
+              <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight group-hover:text-primary transition-colors">
+                {featuredPost.data.title}
+              </h2>
+              
+              <p class="text-lg text-muted-foreground leading-relaxed line-clamp-3">
+                {featuredPost.data.description}
+              </p>
+              
+              <div class="flex flex-wrap gap-2">
+                {featuredPost.data.tags?.slice(0, 4).map((tag) => (
+                  <span class="rounded-full border border-border/50 px-3 py-1 text-sm text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              
+              <div class="inline-flex items-center gap-2 text-primary font-medium group-hover:gap-4 transition-all">
+                阅读全文
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </div>
+            </div>
+            
+            <!-- 右侧装饰 -->
+            <div class="relative hidden lg:flex items-center justify-center">
+              <div class="absolute inset-0 bg-gradient-to-br from-primary/10 to-primary/5 rounded-2xl"></div>
+              <div class="relative w-full aspect-video rounded-xl bg-gradient-to-br from-primary/20 to-transparent flex items-center justify-center">
+                <span class="text-8xl font-bold text-primary/20">&lt;/&gt;</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 悬浮指示器 -->
+          <div class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+        </a>
+      </div>
+    </section>
+  )}
+
+  <!-- 最新文章 - Bento Grid -->
+  <section class="py-24 md:py-32">
+    <div class="w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20">
+      <div class="flex items-center justify-between mb-12">
+        <div>
+          <h2 class="text-3xl md:text-4xl font-bold tracking-tight">最新文章</h2>
+          <p class="text-muted-foreground mt-2">探索技术的无限可能</p>
+        </div>
+        <a 
+          href="/posts" 
+          class="hidden sm:inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
+        >
+          查看全部
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+          </svg>
+        </a>
+      </div>
+      
+      {recentPosts.length > 0 ? (
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {recentPosts.map((post, index) => (
+            <a 
+              href={`/posts/${post.slug}`}
+              class:list={[
+                "group relative flex flex-col rounded-2xl border bg-card p-6 md:p-8 transition-all duration-300",
+                "hover:border-primary/50 hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-1",
+                index === 0 && "md:col-span-2 lg:col-span-2"
+              ]}
+              style={`animation-delay: ${index * 100}ms`}
+            >
+              <!-- 装饰元素 -->
+              <div class="absolute top-6 right-6 text-6xl font-bold text-primary/5 group-hover:text-primary/10 transition-colors">
+                {String(index + 1).padStart(2, '0')}
+              </div>
+              
+              <div class="relative space-y-4">
+                <time class="text-sm text-muted-foreground">{formatDate(post.data.pubDate)}</time>
+                
+                <h3 class:list={[
+                  "font-bold tracking-tight group-hover:text-primary transition-colors line-clamp-2",
+                  index === 0 ? "text-2xl md:text-3xl" : "text-xl"
+                ]}>
+                  {post.data.title}
+                </h3>
+                
+                <p class:list={[
+                  "text-muted-foreground leading-relaxed",
+                  index === 0 ? "line-clamp-3" : "line-clamp-2"
+                ]}>
+                  {post.data.description}
+                </p>
+                
+                <div class="flex flex-wrap gap-2 pt-2">
+                  {post.data.tags?.slice(0, index === 0 ? 4 : 2).map((tag) => (
+                    <span class="text-xs text-muted-foreground/70">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              
+              <!-- 底部指示器 -->
+              <div class="mt-auto pt-6 flex items-center gap-2 text-sm font-medium text-primary opacity-0 group-hover:opacity-100 transition-all">
+                阅读
+                <svg class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="text-center py-24 text-muted-foreground">
+          <p class="text-xl">敬请期待更多精彩内容</p>
+        </div>
+      )}
+      
+      <!-- 移动端查看全部 -->
+      <div class="sm:hidden mt-8 text-center">
+        <a 
+          href="/posts" 
+          class="inline-flex items-center gap-2 rounded-full border px-6 py-3 font-medium hover:border-primary hover:text-primary transition-colors"
+        >
+          查看全部文章
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 统计 - 简洁大气 -->
+  <section class="py-24 md:py-32 border-t">
+    <div class="w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
+        <div class="text-center lg:text-left space-y-2">
+          <p class="text-5xl md:text-6xl lg:text-7xl font-bold text-primary">{posts.length}</p>
+          <p class="text-muted-foreground">技术文章</p>
+        </div>
+        <div class="text-center lg:text-left space-y-2">
+          <p class="text-5xl md:text-6xl lg:text-7xl font-bold">∞</p>
+          <p class="text-muted-foreground">学习热情</p>
+        </div>
+        <div class="text-center lg:text-left space-y-2">
+          <p class="text-5xl md:text-6xl lg:text-7xl font-bold">24<span class="text-primary">/</span>7</p>
+          <p class="text-muted-foreground">持续更新</p>
+        </div>
+        <div class="text-center lg:text-left space-y-2">
+          <p class="text-5xl md:text-6xl lg:text-7xl font-bold text-primary">&lt;/&gt;</p>
+          <p class="text-muted-foreground">代码之美</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  @keyframes scroll {
+    0%, 100% { transform: translateY(0); opacity: 1; }
+    50% { transform: translateY(4px); opacity: 0.5; }
+  }
+  .animate-scroll {
+    animation: scroll 1.5s ease-in-out infinite;
+  }
+</style>

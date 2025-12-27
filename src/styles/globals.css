@@ -1,0 +1,240 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --primary: 142 76% 36%;
+    --primary-foreground: 355 100% 100%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 142 76% 36%;
+    --accent-foreground: 0 0% 100%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 142 76% 36%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 220 20% 6%;
+    --foreground: 0 0% 98%;
+    --card: 220 20% 8%;
+    --card-foreground: 0 0% 98%;
+    --primary: 142 70% 45%;
+    --primary-foreground: 144 100% 10%;
+    --secondary: 220 15% 12%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 220 15% 12%;
+    --muted-foreground: 220 10% 55%;
+    --accent: 142 70% 45%;
+    --accent-foreground: 144 100% 10%;
+    --border: 220 15% 15%;
+    --input: 220 15% 15%;
+    --ring: 142 70% 45%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  html {
+    @apply scroll-smooth;
+  }
+  
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* View Transitions */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.3s;
+  }
+
+  /* Selection */
+  ::selection {
+    @apply bg-primary/20 text-foreground;
+  }
+}
+
+@layer components {
+  /* Prose - 优化的文章排版 */
+  .prose-custom {
+    @apply text-foreground;
+    font-size: 1.125rem;
+    line-height: 1.8;
+  }
+  
+  .prose-custom h1 {
+    @apply text-3xl md:text-4xl font-bold mb-8 mt-0 tracking-tight;
+  }
+  
+  .prose-custom h2 {
+    @apply text-2xl md:text-3xl font-bold mt-16 mb-6 tracking-tight;
+    @apply relative pl-0;
+  }
+  
+  .prose-custom h2::before {
+    content: "";
+    @apply absolute -left-6 top-1/2 -translate-y-1/2 w-1 h-8 bg-primary rounded-full hidden lg:block;
+  }
+  
+  .prose-custom h3 {
+    @apply text-xl md:text-2xl font-semibold mt-12 mb-4 tracking-tight;
+  }
+  
+  .prose-custom h4 {
+    @apply text-lg font-semibold mt-8 mb-3;
+  }
+  
+  .prose-custom p {
+    @apply leading-relaxed mb-6 text-foreground/90;
+  }
+  
+  .prose-custom a {
+    @apply text-primary font-medium underline underline-offset-4 decoration-primary/30 hover:decoration-primary transition-colors;
+  }
+  
+  .prose-custom strong {
+    @apply font-semibold text-foreground;
+  }
+  
+  .prose-custom blockquote {
+    @apply relative my-8 pl-6 py-4 text-lg italic text-muted-foreground;
+    @apply border-l-4 border-primary bg-primary/5 rounded-r-xl;
+  }
+  
+  .prose-custom blockquote p {
+    @apply mb-0;
+  }
+  
+  .prose-custom ul {
+    @apply my-6 space-y-3;
+  }
+  
+  .prose-custom ul li {
+    @apply relative pl-6;
+  }
+  
+  .prose-custom ul li::before {
+    content: "";
+    @apply absolute left-0 top-[0.6em] w-1.5 h-1.5 rounded-full bg-primary;
+  }
+  
+  .prose-custom ol {
+    @apply my-6 space-y-3 list-decimal pl-6;
+  }
+  
+  .prose-custom ol li {
+    @apply pl-2;
+  }
+  
+  .prose-custom ol li::marker {
+    @apply text-primary font-semibold;
+  }
+  
+  .prose-custom code:not(pre code) {
+    @apply bg-primary/10 text-primary px-2 py-1 rounded-md text-[0.9em] font-mono font-medium;
+  }
+  
+  .prose-custom pre {
+    @apply bg-[#0d1117] rounded-xl p-6 overflow-x-auto my-8 shadow-xl;
+    @apply border border-border/50;
+  }
+  
+  .prose-custom pre code {
+    @apply bg-transparent p-0 text-sm leading-relaxed;
+  }
+  
+  .prose-custom table {
+    @apply w-full my-8 text-sm;
+  }
+  
+  .prose-custom thead {
+    @apply bg-muted;
+  }
+  
+  .prose-custom th {
+    @apply px-4 py-3 text-left font-semibold text-foreground;
+  }
+  
+  .prose-custom td {
+    @apply border-b border-border px-4 py-3;
+  }
+  
+  .prose-custom tr:hover td {
+    @apply bg-muted/50;
+  }
+  
+  .prose-custom img {
+    @apply rounded-xl my-8 shadow-lg;
+  }
+  
+  .prose-custom hr {
+    @apply my-12 border-border;
+  }
+
+  /* 分隔线样式 */
+  .prose-custom hr {
+    @apply relative border-0 h-px bg-gradient-to-r from-transparent via-border to-transparent my-16;
+  }
+}
+
+/* 动画 */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.6s ease-out forwards;
+  opacity: 0;
+}
+
+/* 动画延迟 */
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }
+.delay-1000 { animation-delay: 1000ms; }
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground));
+}
+
+/* Focus styles */
+:focus-visible {
+  @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
+}
