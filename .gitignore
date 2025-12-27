@@ -1,63 +1,207 @@
+# ============================================
 # Dependencies
+# ============================================
 node_modules/
 .pnp
 .pnp.js
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
 
-# Build outputs
+# ============================================
+# Astro Build Outputs
+# ============================================
 dist/
 .astro/
 .output/
+.vercel/
+.netlify/
 
-# Environment variables
+# ============================================
+# TypeScript
+# ============================================
+*.tsbuildinfo
+*.js.map
+*.d.ts.map
+
+# ============================================
+# Environment Variables
+# ============================================
 .env
 .env.local
 .env.*.local
+.env.production
+.env.development
 env.api
+.envrc
 
+# ============================================
 # Logs
-logs
+# ============================================
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+.pnpm-debug.log*
 
-# OS files
+# ============================================
+# Runtime & Process Management
+# ============================================
+# PM2
+.pm2/
+ecosystem.config.js
+ecosystem.config.cjs.bak
+
+# Process files
+*.pid
+*.seed
+*.pid.lock
+
+# ============================================
+# File Uploads (Multer)
+# ============================================
+uploads/
+temp/
+tmp/
+*.tmp
+*.temp
+
+# ============================================
+# Image Processing Cache (Sharp)
+# ============================================
+.cache/
+sharp-cache/
+
+# ============================================
+# Testing
+# ============================================
+coverage/
+.nyc_output/
+.jest/
+*.test.js.snap
+.vitest/
+
+# ============================================
+# Editor & IDE
+# ============================================
+# VSCode
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# JetBrains IDEs
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+.netrwhist
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# ============================================
+# OS Files
+# ============================================
+# macOS
 .DS_Store
 .DS_Store?
 ._*
 .Spotlight-V100
 .Trashes
-ehthumbs.db
+.AppleDouble
+.LSOverride
+
+# Windows
 Thumbs.db
+ehthumbs.db
 Desktop.ini
+$RECYCLE.BIN/
+*.lnk
 
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
-*.swp
-*.swo
+# Linux
 *~
-.project
-.classpath
-.settings/
+.directory
+.Trash-*
 
-# Temporary files
-*.tmp
-*.temp
+# ============================================
+# Package Managers
+# ============================================
+# npm
+.npm
+.eslintcache
+
+# Yarn
+.yarn-integrity
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# pnpm
+.pnpm-store/
+
+# ============================================
+# Build Tools & Bundlers
+# ============================================
+# Vite
+.vite/
+
+# Turbo
+.turbo/
+
+# ============================================
+# Temporary & Development Files
+# ============================================
 temp-article.json
+*.bak
+*.backup
+*.old
+*.orig
 
-# PM2
-.pm2/
+# ============================================
+# Nginx (keep config, ignore logs)
+# ============================================
+*.log
+access.log
+error.log
 
-# Testing
-coverage/
-.nyc_output/
+# ============================================
+# Cloudflare & CDN
+# ============================================
+.cloudflare/
+wrangler.toml.local
 
+# ============================================
 # Misc
-*.pid
-*.seed
-*.pid.lock
+# ============================================
+*.local
+.cache/
+.parcel-cache/
+.next/
+.nuxt/
+.vuepress/dist/
+.serverless/
+.fusebox/
+.dynamodb/
+.tern-port
+.vscode-test/
 
