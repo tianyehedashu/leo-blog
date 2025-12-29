@@ -16,8 +16,8 @@ const shareLinks = {
 ---
 
 <!-- 极简分享栏 -->
-<div class="flex items-center justify-center gap-1">
-  <span class="text-xs text-muted-foreground/50 mr-2">分享</span>
+<div class="flex items-center justify-center gap-2">
+  <span class="text-xs text-muted-foreground/60 mr-1">分享</span>
   
   <!-- 复制链接 -->
   <button 
@@ -26,12 +26,12 @@ const shareLinks = {
     title="复制链接"
     data-url={shareUrl}
   >
-    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
       <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
     </svg>
   </button>
 
-  <span class="text-border mx-1">·</span>
+  <span class="text-border/30 mx-0.5">·</span>
 
   <!-- 微信 -->
   <button 
@@ -39,7 +39,7 @@ const shareLinks = {
     class="share-icon"
     title="微信"
   >
-    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
       <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 01.213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 00.167-.054l1.903-1.114a.864.864 0 01.717-.098 10.16 10.16 0 002.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 01-1.162 1.178A1.17 1.17 0 014.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 01-1.162 1.178 1.17 1.17 0 01-1.162-1.178c0-.651.52-1.18 1.162-1.18z"/>
     </svg>
   </button>
@@ -52,7 +52,7 @@ const shareLinks = {
     class="share-icon"
     title="微博"
   >
-    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
       <path d="M10.098 20.323c-3.977.391-7.414-1.406-7.672-4.02-.259-2.609 2.759-5.047 6.74-5.441 3.979-.394 7.413 1.404 7.671 4.018.259 2.6-2.759 5.049-6.737 5.439l-.002.004zM9.05 17.219c-.384.616-1.208.884-1.829.6-.612-.279-.793-.991-.406-1.593.379-.595 1.176-.861 1.793-.601.622.263.82.972.442 1.594zm1.27-1.627c-.141.237-.449.353-.689.253-.236-.09-.313-.361-.177-.586.138-.227.436-.346.672-.24.239.09.315.36.18.601l.014-.028z"/>
     </svg>
   </a>
@@ -65,7 +65,7 @@ const shareLinks = {
     class="share-icon"
     title="X"
   >
-    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
     </svg>
   </a>
@@ -94,8 +94,8 @@ const shareLinks = {
 
 <style>
   .share-icon {
-    @apply p-2 rounded-lg text-muted-foreground/60 transition-all duration-200;
-    @apply hover:text-foreground hover:bg-muted/50;
+    @apply p-1.5 rounded text-muted-foreground/60 transition-colors duration-200;
+    @apply hover:text-foreground;
   }
   
   @keyframes modal-in {

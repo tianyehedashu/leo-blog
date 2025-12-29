@@ -26,66 +26,48 @@ const nextPost = currentIndex < allPosts.length - 1 ? allPosts[currentIndex + 1]
 ---
 
 {(prevPost || nextPost) && (
-  <nav class="grid sm:grid-cols-2 gap-4 md:gap-6" aria-label="文章导航">
-    {/* 上一篇 - 更新的 */}
-    {prevPost ? (
-      <a 
-        href={`/posts/${prevPost.slug}`}
-        class="group relative flex flex-col p-5 md:p-6 rounded-2xl border bg-card/50 backdrop-blur-sm transition-all duration-300 hover:border-primary/30 hover:bg-card hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-0.5"
-        rel="prev"
-      >
-        <!-- 方向指示 -->
-        <div class="flex items-center gap-2 text-xs text-muted-foreground mb-3">
-          <svg class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-          </svg>
-          <span>上一篇</span>
-          <span class="ml-auto opacity-0 group-hover:opacity-100 transition-opacity">
-            {CATEGORIES[prevPost.data.category as keyof typeof CATEGORIES]?.icon || '📝'}
+  <nav class="flex items-stretch gap-4" aria-label="文章导航">
+    {/* 上一篇 */}
+    <div class="flex-1 min-w-0">
+      {prevPost ? (
+        <a 
+          href={`/posts/${prevPost.slug}`}
+          class="group block py-3 text-left"
+          rel="prev"
+        >
+          <span class="text-xs text-muted-foreground/60 flex items-center gap-1 mb-1">
+            <svg class="w-3 h-3 group-hover:-translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+            </svg>
+            上一篇
           </span>
-        </div>
-        
-        <!-- 标题 -->
-        <h4 class="font-semibold line-clamp-2 group-hover:text-primary transition-colors">
-          {prevPost.data.title}
-        </h4>
-        
-        <!-- 悬浮光效 -->
-        <div class="absolute inset-0 rounded-2xl bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
-      </a>
-    ) : (
-      <div class="hidden sm:block"></div>
-    )}
+          <span class="text-sm font-medium line-clamp-1 group-hover:text-primary transition-colors">
+            {prevPost.data.title}
+          </span>
+        </a>
+      ) : null}
+    </div>
     
-    {/* 下一篇 - 更旧的 */}
-    {nextPost ? (
-      <a 
-        href={`/posts/${nextPost.slug}`}
-        class="group relative flex flex-col p-5 md:p-6 rounded-2xl border bg-card/50 backdrop-blur-sm transition-all duration-300 hover:border-primary/30 hover:bg-card hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-0.5 text-right"
-        rel="next"
-      >
-        <!-- 方向指示 -->
-        <div class="flex items-center justify-end gap-2 text-xs text-muted-foreground mb-3">
-          <span class="mr-auto opacity-0 group-hover:opacity-100 transition-opacity">
-            {CATEGORIES[nextPost.data.category as keyof typeof CATEGORIES]?.icon || '📝'}
+    {/* 下一篇 */}
+    <div class="flex-1 min-w-0">
+      {nextPost ? (
+        <a 
+          href={`/posts/${nextPost.slug}`}
+          class="group block py-3 text-right"
+          rel="next"
+        >
+          <span class="text-xs text-muted-foreground/60 flex items-center justify-end gap-1 mb-1">
+            下一篇
+            <svg class="w-3 h-3 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+            </svg>
           </span>
-          <span>下一篇</span>
-          <svg class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-          </svg>
-        </div>
-        
-        <!-- 标题 -->
-        <h4 class="font-semibold line-clamp-2 group-hover:text-primary transition-colors">
-          {nextPost.data.title}
-        </h4>
-        
-        <!-- 悬浮光效 -->
-        <div class="absolute inset-0 rounded-2xl bg-gradient-to-l from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
-      </a>
-    ) : (
-      <div class="hidden sm:block"></div>
-    )}
+          <span class="text-sm font-medium line-clamp-1 group-hover:text-primary transition-colors">
+            {nextPost.data.title}
+          </span>
+        </a>
+      ) : null}
+    </div>
   </nav>
 )}
 

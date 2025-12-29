@@ -2,84 +2,41 @@
 import ThemeToggle from './ThemeToggle';
 
 const navLinks = [
-  { href: '/', label: '首页', short: '首' },
-  { href: '/posts', label: '文章', short: '文' },
-  { href: '/about', label: '关于', short: '关' },
+  { href: '/', label: '首页' },
+  { href: '/posts', label: '文章' },
+  { href: '/about', label: '关于' },
 ];
 
 const currentPath = Astro.url.pathname;
 ---
 
-<header class="fixed top-0 left-0 right-0 z-50 transition-all duration-500" id="main-header">
-  <!-- Background with blur - unified with content -->
-  <div 
-    class="absolute inset-0 bg-background/80 backdrop-blur-xl border-b border-border/30 transition-all duration-500" 
-    id="header-bg"
-  ></div>
-  
-  <nav class="relative w-full max-w-[1400px] mx-auto flex h-16 md:h-18 items-center justify-between px-6 md:px-10 lg:px-16">
-    <!-- Logo - simplified -->
-    <a 
-      href="/" 
-      class="group flex items-center gap-3 transition-all hover:opacity-80"
-    >
-      <!-- Logo mark -->
-      <div class="relative w-9 h-9 rounded-lg bg-primary flex items-center justify-center overflow-hidden">
-        <span class="text-primary-foreground font-semibold text-base relative z-10">L</span>
+<header class="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur-lg supports-[backdrop-filter]:bg-background/80">
+  <nav class="w-full max-w-6xl mx-auto flex h-14 items-center justify-between px-4 md:px-6">
+    <!-- Logo -->
+    <a href="/" class="flex items-center gap-2.5 font-semibold text-foreground hover:text-primary transition-colors">
+      <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+        <span class="text-primary-foreground font-bold text-sm">L</span>
       </div>
-      
-      <!-- Logo text -->
-      <div class="hidden sm:flex flex-col -space-y-0.5">
-        <span class="font-medium text-foreground">Leo's Blog</span>
-        <span class="text-[10px] font-mono text-muted-foreground/70 tracking-wide uppercase">Think Different</span>
-      </div>
+      <span class="hidden sm:inline">Leo's Blog</span>
     </a>
     
-    <!-- Navigation - Desktop -->
-    <div class="hidden md:flex items-center gap-1">
-      {navLinks.map(({ href, label }) => {
-        const isActive = currentPath === href || 
-          (href !== '/' && currentPath.startsWith(href));
-        return (
-          <a 
-            href={href}
-            class:list={[
-              "relative px-4 py-2 text-sm font-medium transition-all duration-200",
-              isActive 
-                ? "text-primary" 
-                : "text-muted-foreground hover:text-foreground"
-            ]}
-          >
-            {isActive && (
-              <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-primary rounded-full"></span>
-            )}
-            {label}
-          </a>
-        );
-      })}
-    </div>
-    
-    <!-- Right side -->
-    <div class="flex items-center gap-4">
-      <!-- Mobile nav -->
-      <div class="md:hidden flex items-center gap-1">
-        {navLinks.map(({ href, short }) => {
+    <!-- Navigation -->
+    <div class="flex items-center gap-6">
+      <div class="flex items-center gap-1">
+        {navLinks.map(({ href, label }) => {
           const isActive = currentPath === href || 
             (href !== '/' && currentPath.startsWith(href));
           return (
             <a 
               href={href}
               class:list={[
-                "relative w-8 h-8 flex items-center justify-center text-sm font-medium transition-all",
+                "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
                 isActive 
-                  ? "text-primary" 
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "text-primary bg-primary/10" 
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
               ]}
             >
-              {isActive && (
-                <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-3 h-0.5 bg-primary rounded-full"></span>
-              )}
-              {short}
+              {label}
             </a>
           );
         })}
@@ -90,33 +47,3 @@ const currentPath = Astro.url.pathname;
     </div>
   </nav>
 </header>
-
-<!-- Spacer -->
-<div class="h-16 md:h-18"></div>
-
-<script>
-  // Header scroll effect
-  const headerBg = document.getElementById('header-bg');
-  let ticking = false;
-  
-  function updateHeader() {
-    const currentScroll = window.scrollY;
-    
-    if (currentScroll > 40) {
-      headerBg?.classList.add('bg-background/95', 'border-border/50', 'shadow-sm');
-      headerBg?.classList.remove('bg-background/80', 'border-border/30');
-    } else {
-      headerBg?.classList.remove('bg-background/95', 'border-border/50', 'shadow-sm');
-      headerBg?.classList.add('bg-background/80', 'border-border/30');
-    }
-    
-    ticking = false;
-  }
-  
-  window.addEventListener('scroll', () => {
-    if (!ticking) {
-      requestAnimationFrame(updateHeader);
-      ticking = true;
-    }
-  });
-</script>

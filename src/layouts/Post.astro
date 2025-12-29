@@ -1,7 +1,6 @@
 ---
 import Base from './Base.astro';
 import ShareButtons from '@/components/ShareButtons.astro';
-import RelatedPosts from '@/components/RelatedPosts.astro';
 import PostNavigation from '@/components/PostNavigation.astro';
 import { formatDate } from '@/lib/utils';
 import { CATEGORIES } from '@/content/config';
@@ -97,69 +96,69 @@ const breadcrumbSchema = {
     {updatedDate && <meta itemprop="dateModified" content={updatedDate.toISOString()} />}
     <meta itemprop="author" content="Leo" />
     
-    <!-- Hero Header - 简洁统一 -->
-    <header class="relative pt-8 pb-12 md:pt-12 md:pb-16">
-      <div class="w-full max-w-[1400px] mx-auto px-6 md:px-10 lg:px-16">
-        <div class="max-w-3xl">
-          <!-- Breadcrumb & Meta -->
-          <div class="flex flex-wrap items-center gap-3 mb-6 text-sm text-muted-foreground animate-fade-in">
-            <a href="/posts" class="hover:text-foreground transition-colors">文章</a>
-            <span>/</span>
-            <a 
-              href={`/posts?category=${category}`}
-              class="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
-            >
-              <span>{categoryInfo.icon}</span>
-              {categoryInfo.name}
-            </a>
-          </div>
-          
-          <!-- Title -->
-          <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-[1.15] mb-6 animate-fade-in delay-100">
-            {title}
-          </h1>
-          
-          <!-- Tags -->
-          <div class="flex flex-wrap items-center gap-2 mb-8 animate-fade-in delay-150">
-            {tags.map((tag) => (
-              <span class="inline-flex items-center text-xs text-muted-foreground border border-border/50 rounded px-2 py-1">
-                {tag}
-              </span>
-            ))}
-          </div>
-          
-          <!-- Meta -->
-          <div class="flex flex-wrap items-center gap-4 text-sm text-muted-foreground animate-fade-in delay-200">
-            <div class="flex items-center gap-2" itemprop="author" itemscope itemtype="https://schema.org/Person">
-              <div class="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center">
-                <span class="text-primary font-medium text-xs">L</span>
-              </div>
-              <span class="font-medium text-foreground" itemprop="name">Leo</span>
+    <!-- Hero Header -->
+    <header class="pt-12 pb-8 md:pt-20 md:pb-12">
+      <div class="w-full max-w-4xl mx-auto px-4 md:px-6">
+        <!-- Breadcrumb -->
+        <nav class="flex items-center gap-2 mb-6 text-sm text-muted-foreground">
+          <a href="/posts" class="hover:text-foreground transition-colors">文章</a>
+          <span class="text-border">/</span>
+          <a 
+            href={`/posts?category=${category}`}
+            class="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
+          >
+            <span>{categoryInfo.icon}</span>
+            <span>{categoryInfo.name}</span>
+          </a>
+        </nav>
+        
+        <!-- Title -->
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-[1.15] mb-6">
+          {title}
+        </h1>
+        
+        <!-- Meta & Tags -->
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-3 text-sm text-muted-foreground">
+          <a href="/about" class="flex items-center gap-2 hover:text-foreground transition-colors" itemprop="author" itemscope itemtype="https://schema.org/Person">
+            <div class="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center">
+              <span class="text-primary text-xs font-medium">L</span>
             </div>
-            
-            <span class="text-border">·</span>
-            
-            <time datetime={pubDate.toISOString()} itemprop="datePublished">
-              {formatDate(pubDate)}
-            </time>
-            
-            {updatedDate && (
-              <>
-                <span class="text-border">·</span>
-                <time datetime={updatedDate.toISOString()} itemprop="dateModified" class="text-primary">
-                  更新于 {formatDate(updatedDate)}
-                </time>
-              </>
-            )}
-          </div>
+            <span class="font-medium text-foreground" itemprop="name">Leo</span>
+          </a>
+          
+          <span class="text-border/50">·</span>
+          
+          <time datetime={pubDate.toISOString()} itemprop="datePublished">
+            {formatDate(pubDate)}
+          </time>
+          
+          {updatedDate && (
+            <>
+              <span class="text-border/50">·</span>
+              <time datetime={updatedDate.toISOString()} itemprop="dateModified" class="text-primary/80">
+                更新于 {formatDate(updatedDate)}
+              </time>
+            </>
+          )}
+          
+          {tags.length > 0 && (
+            <>
+              <span class="text-border/50 hidden sm:inline">·</span>
+              <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                {tags.map((tag) => (
+                  <span class="text-xs text-muted-foreground/80">#{tag}</span>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </header>
     
     <!-- Hero Image -->
     {heroImage && (
-      <div class="w-full max-w-[1400px] mx-auto px-6 md:px-10 lg:px-16 mb-12 animate-fade-in delay-250">
-        <div class="relative rounded-xl overflow-hidden border border-border/30">
+      <div class="w-full max-w-5xl mx-auto px-4 md:px-6 pb-10 md:pb-14">
+        <div class="rounded-xl overflow-hidden border border-border/30">
           <img 
             src={heroImage} 
             alt={title}
@@ -171,100 +170,35 @@ const breadcrumbSchema = {
       </div>
     )}
     
-    <!-- Content -->
-    <div class="w-full max-w-[1400px] mx-auto px-6 md:px-10 lg:px-16">
-      <div class="grid lg:grid-cols-[1fr_240px] gap-12 lg:gap-16">
-        <!-- Main Content -->
-        <div class="min-w-0">
-          <div class="prose-custom max-w-none animate-fade-in delay-300" itemprop="articleBody">
-            <slot />
-          </div>
+    <!-- Content Area -->
+    <div class="w-full max-w-4xl mx-auto px-4 md:px-6 pb-16 md:pb-20">
+      <!-- Main Content -->
+      <div class="prose-custom max-w-none" itemprop="articleBody">
+        <slot />
+      </div>
+      
+      <!-- Article Footer -->
+      <footer class="mt-16 pt-8 border-t border-border/40">
+        <!-- Navigation: Back & Share -->
+        <div class="flex items-center justify-between">
+          <a 
+            href="/posts" 
+            class="group inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <svg class="h-4 w-4 transition-transform group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+            </svg>
+            全部文章
+          </a>
           
-          <!-- 文章尾部 -->
-          <footer class="mt-16 space-y-12">
-            <!-- 分享和返回 -->
-            <div class="flex items-center justify-between pt-6 border-t">
-              <a 
-                href="/posts" 
-                class="group inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <svg class="h-4 w-4 transition-transform group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-                </svg>
-                全部文章
-              </a>
-              
-              <ShareButtons title={title} />
-            </div>
-            
-            <!-- 上一篇/下一篇导航 -->
-            <PostNavigation currentSlug={slug} />
-          </footer>
+          <ShareButtons title={title} />
         </div>
         
-        <!-- Sidebar -->
-        <aside class="hidden lg:block">
-          <div class="sticky top-24 space-y-8">
-            <!-- 目录占位 - 可以后续添加 TOC -->
-            <div class="space-y-4">
-              <h3 class="text-xs font-medium text-muted-foreground uppercase tracking-wider">分类</h3>
-              <div class="space-y-1">
-                {Object.entries(CATEGORIES).map(([key, cat]) => (
-                  <a 
-                    href={`/posts?category=${key}`}
-                    class:list={[
-                      "flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-all",
-                      key === category 
-                        ? "bg-primary/10 text-primary font-medium" 
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                    ]}
-                  >
-                    <span class="text-base">{cat.icon}</span>
-                    <span>{cat.name}</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-            
-            <!-- 标签 -->
-            {tags.length > 0 && (
-              <div class="space-y-4">
-                <h3 class="text-xs font-medium text-muted-foreground uppercase tracking-wider">标签</h3>
-                <div class="flex flex-wrap gap-1.5">
-                  {tags.map((tag) => (
-                    <span class="border border-border/50 rounded px-2 py-1 text-xs text-muted-foreground">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-            
-            <!-- 作者 -->
-            <div class="pt-6 border-t border-border/50">
-              <a href="/about" class="group flex items-center gap-3">
-                <div class="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center">
-                  <span class="text-primary font-medium text-sm">L</span>
-                </div>
-                <div class="flex-1 min-w-0">
-                  <p class="font-medium text-sm group-hover:text-primary transition-colors">Leo</p>
-                  <p class="text-xs text-muted-foreground">AI · 技术 · 思考</p>
-                </div>
-              </a>
-            </div>
-          </div>
-        </aside>
-      </div>
-    </div>
-    
-    <!-- 相关文章推荐 -->
-    <div class="w-full max-w-[1400px] mx-auto px-6 md:px-10 lg:px-16 pb-16">
-      <RelatedPosts 
-        currentSlug={slug} 
-        currentTags={tags} 
-        currentCategory={category}
-        limit={3}
-      />
+        <!-- Post Navigation (Simplified) -->
+        <div class="mt-8">
+          <PostNavigation currentSlug={slug} />
+        </div>
+      </footer>
     </div>
   </article>
 </Base>
