@@ -11,63 +11,58 @@ const currentPath = Astro.url.pathname;
 ---
 
 <header class="fixed top-0 left-0 right-0 z-50 transition-all duration-500" id="main-header">
-  <!-- Background with blur -->
+  <!-- Background with blur - unified with content -->
   <div 
-    class="absolute inset-0 bg-background/70 backdrop-blur-2xl border-b border-transparent transition-all duration-500" 
+    class="absolute inset-0 bg-background/80 backdrop-blur-xl border-b border-border/30 transition-all duration-500" 
     id="header-bg"
   ></div>
   
-  <nav class="relative w-full max-w-[1600px] mx-auto flex h-16 md:h-20 items-center justify-between px-6 md:px-12 lg:px-20">
-    <!-- Logo -->
+  <nav class="relative w-full max-w-[1400px] mx-auto flex h-16 md:h-18 items-center justify-between px-6 md:px-10 lg:px-16">
+    <!-- Logo - simplified -->
     <a 
       href="/" 
-      class="group flex items-center gap-3 transition-all"
+      class="group flex items-center gap-3 transition-all hover:opacity-80"
     >
       <!-- Logo mark -->
-      <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-lg shadow-primary/20 group-hover:shadow-xl group-hover:shadow-primary/30 transition-shadow overflow-hidden">
-        <span class="text-primary-foreground font-bold text-lg relative z-10">L</span>
-        <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+      <div class="relative w-9 h-9 rounded-lg bg-primary flex items-center justify-center overflow-hidden">
+        <span class="text-primary-foreground font-semibold text-base relative z-10">L</span>
       </div>
       
       <!-- Logo text -->
       <div class="hidden sm:flex flex-col -space-y-0.5">
-        <span class="font-semibold tracking-tight text-foreground">Leo's Blog</span>
-        <span class="text-[10px] text-mono text-muted-foreground tracking-wider uppercase">Think Different</span>
+        <span class="font-medium text-foreground">Leo's Blog</span>
+        <span class="text-[10px] font-mono text-muted-foreground/70 tracking-wide uppercase">Think Different</span>
       </div>
     </a>
     
-    <!-- Navigation - Desktop (centered) -->
-    <div class="absolute left-1/2 -translate-x-1/2 hidden md:flex items-center">
-      <ul class="flex items-center gap-1 p-1.5 rounded-full border border-border/50 bg-card/50 backdrop-blur-sm">
-        {navLinks.map(({ href, label }) => {
-          const isActive = currentPath === href || 
-            (href !== '/' && currentPath.startsWith(href));
-          return (
-            <li>
-              <a 
-                href={href}
-                class:list={[
-                  "relative px-5 py-2 rounded-full text-sm font-medium transition-all duration-300",
-                  isActive 
-                    ? "text-background" 
-                    : "text-muted-foreground hover:text-foreground"
-                ]}
-              >
-                {isActive && (
-                  <span class="absolute inset-0 bg-foreground rounded-full -z-10"></span>
-                )}
-                {label}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+    <!-- Navigation - Desktop -->
+    <div class="hidden md:flex items-center gap-1">
+      {navLinks.map(({ href, label }) => {
+        const isActive = currentPath === href || 
+          (href !== '/' && currentPath.startsWith(href));
+        return (
+          <a 
+            href={href}
+            class:list={[
+              "relative px-4 py-2 text-sm font-medium transition-all duration-200",
+              isActive 
+                ? "text-primary" 
+                : "text-muted-foreground hover:text-foreground"
+            ]}
+          >
+            {isActive && (
+              <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-primary rounded-full"></span>
+            )}
+            {label}
+          </a>
+        );
+      })}
     </div>
     
     <!-- Right side -->
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-4">
       <!-- Mobile nav -->
-      <div class="md:hidden flex items-center gap-0.5 p-1 rounded-full border border-border/50 bg-card/50 backdrop-blur-sm">
+      <div class="md:hidden flex items-center gap-1">
         {navLinks.map(({ href, short }) => {
           const isActive = currentPath === href || 
             (href !== '/' && currentPath.startsWith(href));
@@ -75,20 +70,20 @@ const currentPath = Astro.url.pathname;
             <a 
               href={href}
               class:list={[
-                "relative w-9 h-9 flex items-center justify-center rounded-full text-sm font-medium transition-all",
+                "relative w-8 h-8 flex items-center justify-center text-sm font-medium transition-all",
                 isActive 
-                  ? "bg-foreground text-background" 
+                  ? "text-primary" 
                   : "text-muted-foreground hover:text-foreground"
               ]}
             >
+              {isActive && (
+                <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-3 h-0.5 bg-primary rounded-full"></span>
+              )}
               {short}
             </a>
           );
         })}
       </div>
-      
-      <!-- Divider -->
-      <div class="hidden md:block w-px h-5 bg-border"></div>
       
       <!-- Theme toggle -->
       <ThemeToggle client:load />
@@ -97,35 +92,24 @@ const currentPath = Astro.url.pathname;
 </header>
 
 <!-- Spacer -->
-<div class="h-16 md:h-20"></div>
+<div class="h-16 md:h-18"></div>
 
 <script>
-  // Header scroll effect with enhanced transitions
-  const header = document.getElementById('main-header');
+  // Header scroll effect
   const headerBg = document.getElementById('header-bg');
-  
-  let lastScroll = 0;
   let ticking = false;
   
   function updateHeader() {
     const currentScroll = window.scrollY;
     
-    if (currentScroll > 60) {
-      headerBg?.classList.add('bg-background/90', 'border-border/50', 'shadow-sm');
-      headerBg?.classList.remove('bg-background/70', 'border-transparent');
+    if (currentScroll > 40) {
+      headerBg?.classList.add('bg-background/95', 'border-border/50', 'shadow-sm');
+      headerBg?.classList.remove('bg-background/80', 'border-border/30');
     } else {
-      headerBg?.classList.remove('bg-background/90', 'border-border/50', 'shadow-sm');
-      headerBg?.classList.add('bg-background/70', 'border-transparent');
+      headerBg?.classList.remove('bg-background/95', 'border-border/50', 'shadow-sm');
+      headerBg?.classList.add('bg-background/80', 'border-border/30');
     }
     
-    // Hide on scroll down, show on scroll up (optional - commented out for now)
-    // if (currentScroll > lastScroll && currentScroll > 200) {
-    //   header?.classList.add('-translate-y-full');
-    // } else {
-    //   header?.classList.remove('-translate-y-full');
-    // }
-    
-    lastScroll = currentScroll;
     ticking = false;
   }
   
