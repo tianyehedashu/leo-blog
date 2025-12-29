@@ -8,18 +8,21 @@ import postService from '../services/postService.js';
 
 const router = Router();
 
+// 注意: /categories 路由在 server.js 中配置为无需认证
+
 /**
  * GET /api/posts
  * 获取文章列表
  */
 router.get('/', async (req, res, next) => {
   try {
-    const { draft, tag, featured, limit, offset } = req.query;
+    const { draft, tag, featured, category, limit, offset } = req.query;
     
     const options = {
       draft: draft === 'true' ? true : draft === 'false' ? false : undefined,
       featured: featured === 'true' ? true : featured === 'false' ? false : undefined,
       tag,
+      category,
       limit: limit ? parseInt(limit) : 20,
       offset: offset ? parseInt(offset) : 0
     };

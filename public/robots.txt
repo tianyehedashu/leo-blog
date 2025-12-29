@@ -1,5 +1,21 @@
+# https://blog.leodennis.top robots.txt
+
 User-agent: *
 Allow: /
 
-Sitemap: https://leodennis.top/sitemap-index.xml
+# Sitemap
+Sitemap: https://blog.leodennis.top/sitemap-index.xml
 
+# 禁止爬取的路径
+Disallow: /api/
+Disallow: /_astro/
+
+# 常见爬虫优化
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Baiduspider
+Allow: /

@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>博客管理后台</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0f0f0f;
+      --bg-secondary: #1a1a1a;
+      --bg-tertiary: #252525;
+      --text-primary: #f5f5f5;
+      --text-secondary: #a0a0a0;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --border: #333;
+      --radius: 12px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans SC', system-ui, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    h1::before {
+      content: "📝";
+    }
+
+    .api-key-section {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .api-key-input {
+      width: 300px;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 0.875rem;
+    }
+
+    .api-key-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    .btn-small {
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--bg-secondary);
+      padding: 1.25rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .stat-card .label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-card .value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 0.25rem;
+    }
+
+    .posts-table {
+      width: 100%;
+      background: var(--bg-secondary);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .posts-table table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .posts-table th,
+    .posts-table td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .posts-table th {
+      background: var(--bg-tertiary);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .posts-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .posts-table tr:hover td {
+      background: var(--bg-tertiary);
+    }
+
+    .post-title {
+      font-weight: 500;
+      max-width: 300px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .post-title a {
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .post-title a:hover {
+      color: var(--accent);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .badge-success {
+      background: rgba(34, 197, 94, 0.2);
+      color: #22c55e;
+    }
+
+    .badge-warning {
+      background: rgba(245, 158, 11, 0.2);
+      color: #f59e0b;
+    }
+
+    .badge-tag {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      margin-right: 0.25rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-secondary);
+      border-radius: var(--radius);
+      width: 90%;
+      max-width: 800px;
+      max-height: 90vh;
+      overflow: auto;
+      border: 1px solid var(--border);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 0.25rem;
+    }
+
+    .modal-close:hover {
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .form-group textarea {
+      min-height: 300px;
+      resize: vertical;
+      font-family: 'Consolas', 'Monaco', monospace;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .checkbox-group {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .checkbox-group label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: auto;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg-tertiary);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 2000;
+    }
+
+    .toast {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.5rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      animation: slideIn 0.3s ease;
+      max-width: 400px;
+    }
+
+    .toast.success {
+      border-color: var(--accent);
+    }
+
+    .toast.error {
+      border-color: var(--danger);
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-secondary);
+    }
+
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    /* File upload */
+    .file-upload {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .file-upload:hover {
+      border-color: var(--accent);
+      background: rgba(34, 197, 94, 0.05);
+    }
+
+    .file-upload.dragover {
+      border-color: var(--accent);
+      background: rgba(34, 197, 94, 0.1);
+    }
+
+    .file-upload input {
+      display: none;
+    }
+
+    .file-upload-icon {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .file-upload-text {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+    }
+
+    .file-name {
+      margin-top: 0.5rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>博客管理后台</h1>
+      <div class="api-key-section">
+        <input type="password" class="api-key-input" id="apiKey" placeholder="输入 API Key..." />
+        <button class="btn btn-primary" onclick="loadPosts()">🔄 加载文章</button>
+      </div>
+    </header>
+
+    <div class="stats" id="stats">
+      <div class="stat-card">
+        <div class="label">总文章数</div>
+        <div class="value" id="totalPosts">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">已发布</div>
+        <div class="value" id="publishedPosts">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">草稿</div>
+        <div class="value" id="draftPosts">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">精选</div>
+        <div class="value" id="featuredPosts">-</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="showCreateModal()">➕ 新建文章</button>
+      <button class="btn btn-secondary" onclick="showUploadModal()">📄 上传文件</button>
+      <button class="btn btn-secondary" onclick="loadPosts()">🔄 刷新</button>
+    </div>
+
+    <div class="posts-table">
+      <table>
+        <thead>
+          <tr>
+            <th>标题</th>
+            <th>分类</th>
+            <th>状态</th>
+            <th>标签</th>
+            <th>发布日期</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="postsBody">
+          <tr>
+            <td colspan="6" class="empty-state">
+              <div>📋</div>
+              <p>请输入 API Key 并点击加载文章</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Create/Edit Modal -->
+  <div class="modal-overlay" id="createModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">新建文章</h2>
+        <button class="modal-close" onclick="closeModal('createModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editSlug" />
+        
+        <div class="form-group">
+          <label>标题 *</label>
+          <input type="text" id="postTitle" placeholder="输入文章标题..." />
+        </div>
+        
+        <div class="form-group">
+          <label>描述 *</label>
+          <input type="text" id="postDescription" placeholder="输入文章描述（SEO用）..." />
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>Slug（URL 路径）</label>
+            <input type="text" id="postSlug" placeholder="自动生成或自定义..." />
+          </div>
+          <div class="form-group">
+            <label>分类</label>
+            <select id="postCategory">
+              <option value="tech">💻 技术</option>
+              <option value="ai">🤖 AI</option>
+              <option value="life">🌿 生活</option>
+              <option value="tools">🛠️ 工具</option>
+              <option value="tutorial">📚 教程</option>
+              <option value="thoughts">💭 思考</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>标签（逗号分隔）</label>
+          <input type="text" id="postTags" placeholder="标签1, 标签2, ..." />
+        </div>
+        
+        <div class="form-group">
+          <label>内容 * (Markdown)</label>
+          <textarea id="postContent" placeholder="## 标题&#10;&#10;正文内容..."></textarea>
+        </div>
+        
+        <div class="form-group">
+          <div class="checkbox-group">
+            <label>
+              <input type="checkbox" id="postFeatured" />
+              精选文章
+            </label>
+            <label>
+              <input type="checkbox" id="postDraft" />
+              保存为草稿
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('createModal')">取消</button>
+        <button class="btn btn-primary" onclick="savePost()" id="saveBtn">发布文章</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Modal -->
+  <div class="modal-overlay" id="uploadModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>上传文件发布</h2>
+        <button class="modal-close" onclick="closeModal('uploadModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>选择文件（支持 .md, .mdx, .html）</label>
+          <div class="file-upload" id="fileUpload">
+            <input type="file" id="fileInput" accept=".md,.mdx,.html,.htm" />
+            <div class="file-upload-icon">📁</div>
+            <div class="file-upload-text">点击选择文件或拖拽到此处</div>
+            <div class="file-name" id="fileName"></div>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>或直接粘贴 Markdown 内容</label>
+          <textarea id="uploadContent" placeholder="---&#10;title: 文章标题&#10;description: 描述&#10;tags:&#10;  - 标签1&#10;---&#10;&#10;## 正文" style="min-height: 200px;"></textarea>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>覆盖标题（可选）</label>
+            <input type="text" id="uploadTitle" placeholder="留空使用文件中的标题" />
+          </div>
+          <div class="form-group">
+            <label>标签（可选，逗号分隔）</label>
+            <input type="text" id="uploadTags" placeholder="留空使用文件中的标签" />
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <div class="checkbox-group">
+            <label>
+              <input type="checkbox" id="uploadDraft" />
+              保存为草稿
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('uploadModal')">取消</button>
+        <button class="btn btn-primary" onclick="uploadFile()">上传并发布</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const API_BASE = '/api';
+    let posts = [];
+
+    // Get API Key
+    function getApiKey() {
+      return document.getElementById('apiKey').value.trim();
+    }
+
+    // API Request Helper
+    async function apiRequest(endpoint, options = {}) {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        showToast('请输入 API Key', 'error');
+        throw new Error('No API Key');
+      }
+
+      const response = await fetch(`${API_BASE}${endpoint}`, {
+        ...options,
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+          ...options.headers
+        }
+      });
+
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || '请求失败');
+      }
+      
+      return data;
+    }
+
+    // Load Posts
+    async function loadPosts() {
+      try {
+        const result = await apiRequest('/posts?limit=100');
+        posts = result.data.posts;
+        renderPosts();
+        updateStats();
+        showToast('文章加载成功', 'success');
+      } catch (error) {
+        showToast(error.message, 'error');
+      }
+    }
+
+    // 分类配置
+    const CATEGORIES = {
+      tech: { name: '技术', icon: '💻' },
+      ai: { name: 'AI', icon: '🤖' },
+      life: { name: '生活', icon: '🌿' },
+      tools: { name: '工具', icon: '🛠️' },
+      tutorial: { name: '教程', icon: '📚' },
+      thoughts: { name: '思考', icon: '💭' }
+    };
+
+    function getCategoryBadge(category) {
+      const cat = CATEGORIES[category] || CATEGORIES.tech;
+      return `<span class="badge badge-tag">${cat.icon} ${cat.name}</span>`;
+    }
+
+    // Render Posts Table
+    function renderPosts() {
+      const tbody = document.getElementById('postsBody');
+      
+      if (posts.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty-state">
+              <div>📋</div>
+              <p>暂无文章</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = posts.map(post => `
+        <tr>
+          <td class="post-title">
+            <a href="https://blog.leodennis.top/posts/${post.slug}" target="_blank">
+              ${escapeHtml(post.title)}
+            </a>
+          </td>
+          <td>${getCategoryBadge(post.category)}</td>
+          <td>
+            ${post.draft 
+              ? '<span class="badge badge-warning">草稿</span>' 
+              : '<span class="badge badge-success">已发布</span>'}
+            ${post.featured ? '<span class="badge badge-success" style="margin-left: 4px;">精选</span>' : ''}
+          </td>
+          <td>
+            ${(post.tags || []).slice(0, 3).map(tag => 
+              `<span class="badge badge-tag">${escapeHtml(tag)}</span>`
+            ).join('')}
+          </td>
+          <td>${formatDate(post.pubDate)}</td>
+          <td class="actions">
+            <button class="btn btn-secondary btn-small" onclick="editPost('${post.slug}')">编辑</button>
+            ${post.draft 
+              ? `<button class="btn btn-primary btn-small" onclick="publishPost('${post.slug}')">发布</button>`
+              : `<button class="btn btn-secondary btn-small" onclick="unpublishPost('${post.slug}')">取消发布</button>`
+            }
+            <button class="btn btn-danger btn-small" onclick="deletePost('${post.slug}')">删除</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Update Stats
+    function updateStats() {
+      document.getElementById('totalPosts').textContent = posts.length;
+      document.getElementById('publishedPosts').textContent = posts.filter(p => !p.draft).length;
+      document.getElementById('draftPosts').textContent = posts.filter(p => p.draft).length;
+      document.getElementById('featuredPosts').textContent = posts.filter(p => p.featured).length;
+    }
+
+    // Show Create Modal
+    function showCreateModal() {
+      document.getElementById('modalTitle').textContent = '新建文章';
+      document.getElementById('saveBtn').textContent = '发布文章';
+      document.getElementById('editSlug').value = '';
+      document.getElementById('postTitle').value = '';
+      document.getElementById('postDescription').value = '';
+      document.getElementById('postSlug').value = '';
+      document.getElementById('postCategory').value = 'tech';
+      document.getElementById('postTags').value = '';
+      document.getElementById('postContent').value = '';
+      document.getElementById('postFeatured').checked = false;
+      document.getElementById('postDraft').checked = false;
+      document.getElementById('createModal').classList.add('active');
+    }
+
+    // Edit Post
+    async function editPost(slug) {
+      try {
+        const result = await apiRequest(`/posts/${slug}`);
+        const post = result.data;
+        
+        document.getElementById('modalTitle').textContent = '编辑文章';
+        document.getElementById('saveBtn').textContent = '保存更改';
+        document.getElementById('editSlug').value = slug;
+        document.getElementById('postTitle').value = post.frontmatter.title || '';
+        document.getElementById('postDescription').value = post.frontmatter.description || '';
+        document.getElementById('postSlug').value = slug;
+        document.getElementById('postSlug').disabled = true;
+        document.getElementById('postCategory').value = post.frontmatter.category || 'tech';
+        document.getElementById('postTags').value = (post.frontmatter.tags || []).join(', ');
+        document.getElementById('postContent').value = post.content || '';
+        document.getElementById('postFeatured').checked = post.frontmatter.featured || false;
+        document.getElementById('postDraft').checked = post.frontmatter.draft || false;
+        document.getElementById('createModal').classList.add('active');
+      } catch (error) {
+        showToast(error.message, 'error');
+      }
+    }
+
+    // Save Post
+    async function savePost() {
+      const editSlug = document.getElementById('editSlug').value;
+      const isEdit = !!editSlug;
+      
+      const postData = {
+        title: document.getElementById('postTitle').value,
+        description: document.getElementById('postDescription').value,
+        content: document.getElementById('postContent').value,
+        category: document.getElementById('postCategory').value,
+        tags: document.getElementById('postTags').value.split(',').map(t => t.trim()).filter(Boolean),
+        featured: document.getElementById('postFeatured').checked,
+        draft: document.getElementById('postDraft').checked
+      };
+
+      if (!isEdit) {
+        const customSlug = document.getElementById('postSlug').value.trim();
+        if (customSlug) {
+          postData.slug = customSlug;
+        }
+      }
+
+      if (!postData.title || !postData.description || !postData.content) {
+        showToast('请填写必填字段', 'error');
+        return;
+      }
+
+      try {
+        const endpoint = isEdit ? `/posts/${editSlug}` : '/posts';
+        const method = isEdit ? 'PUT' : 'POST';
+        
+        const result = await apiRequest(endpoint, {
+          method,
+          body: JSON.stringify(postData)
+        });
+        
+        showToast(result.message, 'success');
+        closeModal('createModal');
+        loadPosts();
+      } catch (error) {
+        showToast(error.message, 'error');
+      }
+    }
+
+    // Publish Post
+    async function publishPost(slug) {
+      if (!confirm('确定要发布这篇文章吗？')) return;
+      
+      try {
+        const result = await apiRequest(`/posts/${slug}/publish`, { method: 'PATCH' });
+        showToast(result.message, 'success');
+        loadPosts();
+      } catch (error) {
+        showToast(error.message, 'error');
+      }
+    }
+
+    // Unpublish Post
+    async function unpublishPost(slug) {
+      if (!confirm('确定要取消发布这篇文章吗？')) return;
+      
+      try {
+        const result = await apiRequest(`/posts/${slug}/unpublish`, { method: 'PATCH' });
+        showToast(result.message, 'success');
+        loadPosts();
+      } catch (error) {
+        showToast(error.message, 'error');
+      }
+    }
+
+    // Delete Post
+    async function deletePost(slug) {
+      if (!confirm('确定要删除这篇文章吗？此操作不可恢复！')) return;
+      
+      try {
+        const result = await apiRequest(`/posts/${slug}?deleteImages=true`, { method: 'DELETE' });
+        showToast(result.message, 'success');
+        loadPosts();
+      } catch (error) {
+        showToast(error.message, 'error');
+      }
+    }
+
+    // Show Upload Modal
+    function showUploadModal() {
+      document.getElementById('fileInput').value = '';
+      document.getElementById('fileName').textContent = '';
+      document.getElementById('uploadContent').value = '';
+      document.getElementById('uploadTitle').value = '';
+      document.getElementById('uploadTags').value = '';
+      document.getElementById('uploadDraft').checked = false;
+      document.getElementById('uploadModal').classList.add('active');
+    }
+
+    // Upload File
+    async function uploadFile() {
+      const fileInput = document.getElementById('fileInput');
+      const content = document.getElementById('uploadContent').value;
+      const title = document.getElementById('uploadTitle').value;
+      const tags = document.getElementById('uploadTags').value;
+      const draft = document.getElementById('uploadDraft').checked;
+
+      if (!fileInput.files[0] && !content) {
+        showToast('请选择文件或输入内容', 'error');
+        return;
+      }
+
+      try {
+        let result;
+        
+        if (fileInput.files[0]) {
+          // Upload file using FormData
+          const formData = new FormData();
+          formData.append('file', fileInput.files[0]);
+          if (title) formData.append('title', title);
+          if (tags) formData.append('tags', tags);
+          formData.append('draft', draft);
+
+          const apiKey = getApiKey();
+          const response = await fetch(`${API_BASE}/posts/upload`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${apiKey}`
+            },
+            body: formData
+          });
+          result = await response.json();
+        } else {
+          // Upload content as JSON
+          result = await apiRequest('/posts/upload', {
+            method: 'POST',
+            body: JSON.stringify({
+              content,
+              format: 'md',
+              title,
+              tags: tags ? tags.split(',').map(t => t.trim()) : undefined,
+              draft
+            })
+          });
+        }
+
+        showToast(result.message || '上传成功', 'success');
+        closeModal('uploadModal');
+        loadPosts();
+      } catch (error) {
+        showToast(error.message, 'error');
+      }
+    }
+
+    // File Upload Drag & Drop
+    const fileUpload = document.getElementById('fileUpload');
+    const fileInput = document.getElementById('fileInput');
+
+    fileUpload.addEventListener('click', () => fileInput.click());
+    
+    fileUpload.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      fileUpload.classList.add('dragover');
+    });
+    
+    fileUpload.addEventListener('dragleave', () => {
+      fileUpload.classList.remove('dragover');
+    });
+    
+    fileUpload.addEventListener('drop', (e) => {
+      e.preventDefault();
+      fileUpload.classList.remove('dragover');
+      if (e.dataTransfer.files[0]) {
+        fileInput.files = e.dataTransfer.files;
+        document.getElementById('fileName').textContent = e.dataTransfer.files[0].name;
+      }
+    });
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files[0]) {
+        document.getElementById('fileName').textContent = fileInput.files[0].name;
+      }
+    });
+
+    // Close Modal
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+      document.getElementById('postSlug').disabled = false;
+    }
+
+    // Show Toast
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `
+        ${type === 'success' ? '✅' : '❌'}
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+
+    // Helper Functions
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('zh-CN');
+    }
+
+    // Close modal on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          overlay.classList.remove('active');
+        }
+      });
+    });
+
+    // Auto-load if API key in localStorage
+    const savedKey = localStorage.getItem('blogApiKey');
+    if (savedKey) {
+      document.getElementById('apiKey').value = savedKey;
+    }
+
+    // Save API key on change
+    document.getElementById('apiKey').addEventListener('change', (e) => {
+      localStorage.setItem('blogApiKey', e.target.value);
+    });
+  </script>
+</body>
+</html>
+

@@ -17,11 +17,31 @@ const BLOG_ROOT = join(__dirname, '..', '..');
 const POSTS_DIR = join(BLOG_ROOT, 'src', 'content', 'posts');
 const IMAGES_DIR = join(BLOG_ROOT, 'public', 'images', 'posts');
 
+// 分类定义
+export const CATEGORIES = {
+  tech: { name: '技术', slug: 'tech', description: '编程、开发、技术教程', icon: '💻' },
+  ai: { name: 'AI', slug: 'ai', description: '人工智能、机器学习、大模型', icon: '🤖' },
+  life: { name: '生活', slug: 'life', description: '生活随笔、感悟', icon: '🌿' },
+  tools: { name: '工具', slug: 'tools', description: '效率工具、软件推荐', icon: '🛠️' },
+  tutorial: { name: '教程', slug: 'tutorial', description: '详细教程、指南', icon: '📚' },
+  thoughts: { name: '思考', slug: 'thoughts', description: '观点、思考、评论', icon: '💭' },
+};
+
+/**
+ * 获取所有分类
+ */
+export function getCategories() {
+  return Object.entries(CATEGORIES).map(([slug, info]) => ({
+    slug,
+    ...info
+  }));
+}
+
 /**
  * 获取所有文章列表
  */
 export async function listPosts(options = {}) {
-  const { draft, tag, featured, limit = 20, offset = 0 } = options;
+  const { draft, tag, featured, category, limit = 20, offset = 0 } = options;
   
   try {
     const files = await readdir(POSTS_DIR);
@@ -37,6 +57,7 @@ export async function listPosts(options = {}) {
         return {
           slug,
           ...frontmatter,
+          category: frontmatter.category || 'tech',
           pubDate: frontmatter.pubDate?.toISOString?.() || frontmatter.pubDate
         };
       })
@@ -51,6 +72,9 @@ export async function listPosts(options = {}) {
     }
     if (featured !== undefined) {
       posts = posts.filter(p => p.featured === featured);
+    }
+    if (category) {
+      posts = posts.filter(p => p.category === category);
     }
     
     // 按日期排序（最新在前）
@@ -123,6 +147,7 @@ export async function createPost(postData, options = {}) {
     description,
     content,
     tags = [],
+    category = 'tech',
     heroImage,
     featured = false,
     draft = false,
@@ -130,6 +155,11 @@ export async function createPost(postData, options = {}) {
     pubDate,
     seo
   } = postData;
+  
+  // 验证分类
+  if (category && !CATEGORIES[category]) {
+    throw createError(400, `无效的分类 "${category}"，可选: ${Object.keys(CATEGORIES).join(', ')}`);
+  }
 
   const {
     autoBuild = true,
@@ -174,6 +204,7 @@ export async function createPost(postData, options = {}) {
     description,
     pubDate: pubDate || new Date().toISOString().split('T')[0],
     tags,
+    category,
     featured,
     draft
   };
@@ -264,11 +295,17 @@ export async function updatePost(slug, updateData, options = {}) {
     description = existing.frontmatter.description,
     content = existing.content,
     tags = existing.frontmatter.tags,
+    category = existing.frontmatter.category || 'tech',
     heroImage = existing.frontmatter.heroImage,
     featured = existing.frontmatter.featured,
     draft = existing.frontmatter.draft,
     seo
   } = updateData;
+  
+  // 验证分类
+  if (category && !CATEGORIES[category]) {
+    throw createError(400, `无效的分类 "${category}"，可选: ${Object.keys(CATEGORIES).join(', ')}`);
+  }
   
   // 生成新的 SEO 元数据
   const seoMetadata = seoService.generateSEOMetadata({
@@ -292,6 +329,7 @@ export async function updatePost(slug, updateData, options = {}) {
     pubDate: existing.frontmatter.pubDate,
     updatedDate: new Date().toISOString().split('T')[0],
     tags,
+    category,
     featured,
     draft
   };
@@ -539,6 +577,8 @@ function createError(statusCode, message) {
 }
 
 export default {
+  CATEGORIES,
+  getCategories,
   listPosts,
   getPost,
   createPost,

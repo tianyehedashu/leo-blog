@@ -2,10 +2,26 @@
 import Base from '@/layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { formatDate } from '@/lib/utils';
+import { CATEGORIES } from '@/content/config';
 
-const posts = (await getCollection('posts'))
+// 获取 URL 参数中的分类
+const categoryFilter = Astro.url.searchParams.get('category');
+
+const allPosts = (await getCollection('posts'))
   .filter(post => !post.data.draft)
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+// 应用分类过滤
+const posts = categoryFilter 
+  ? allPosts.filter(post => post.data.category === categoryFilter)
+  : allPosts;
+
+// 统计各分类文章数
+const categoryCounts = allPosts.reduce((acc, post) => {
+  const cat = post.data.category || 'tech';
+  acc[cat] = (acc[cat] || 0) + 1;
+  return acc;
+}, {} as Record<string, number>);
 
 // Group by year
 const postsByYear = posts.reduce((acc, post) => {
@@ -16,22 +32,55 @@ const postsByYear = posts.reduce((acc, post) => {
 }, {} as Record<number, typeof posts>);
 
 const years = Object.keys(postsByYear).map(Number).sort((a, b) => b - a);
+
+const currentCategory = categoryFilter ? CATEGORIES[categoryFilter as keyof typeof CATEGORIES] : null;
 ---
 
-<Base title="全部文章" description="浏览所有技术文章">
+<Base 
+  title={currentCategory ? `${currentCategory.name}文章` : "全部文章"} 
+  description={currentCategory ? currentCategory.description : "浏览所有技术文章"}
+>
   <!-- Hero -->
   <section class="relative py-16 md:py-24 overflow-hidden">
     <div class="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent"></div>
     <div class="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.02)_1px,transparent_1px)] bg-[size:48px_48px]"></div>
     
     <div class="relative w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20">
-      <div class="max-w-3xl">
-        <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6 animate-fade-in">
-          全部文章
+      <div class="max-w-3xl space-y-6">
+        <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight animate-fade-in flex items-center gap-4">
+          {currentCategory && <span class="text-5xl md:text-6xl">{currentCategory.icon}</span>}
+          {currentCategory ? `${currentCategory.name}文章` : '全部文章'}
         </h1>
         <p class="text-xl text-muted-foreground animate-fade-in delay-100">
-          共 <span class="text-primary font-semibold">{posts.length}</span> 篇文章，记录技术探索与思考
+          {currentCategory 
+            ? `${currentCategory.description} · 共 ${posts.length} 篇`
+            : `共 ${posts.length} 篇文章，记录技术探索与思考`
+          }
         </p>
+        
+        <!-- 分类筛选器 -->
+        <div class="flex flex-wrap items-center gap-3 animate-fade-in delay-200">
+          <a 
+            href="/posts"
+            data-filter="all"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all bg-foreground text-background hover:opacity-90"
+          >
+            全部
+            <span class="text-xs opacity-70">{allPosts.length}</span>
+          </a>
+          
+          {Object.entries(CATEGORIES).map(([key, cat]) => (
+            <a 
+              href={`/posts?category=${key}`}
+              data-filter={key}
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all bg-card border hover:border-primary/50 hover:text-primary"
+            >
+              <span>{cat.icon}</span>
+              {cat.name}
+              <span class="text-xs opacity-70">{categoryCounts[key] || 0}</span>
+            </a>
+          ))}
+        </div>
       </div>
     </div>
   </section>
@@ -39,7 +88,7 @@ const years = Object.keys(postsByYear).map(Number).sort((a, b) => b - a);
   <!-- Posts -->
   <section class="w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20 pb-24">
     {years.map((year, yearIndex) => (
-      <div class="mb-20 last:mb-0">
+      <div class="mb-20 last:mb-0" data-year-group={year}>
         <!-- Year Header -->
         <div class="flex items-center gap-6 mb-10 animate-fade-in" style={`animation-delay: ${yearIndex * 100}ms`}>
           <span class="text-6xl md:text-7xl font-bold text-primary/20">{year}</span>
@@ -56,12 +105,21 @@ const years = Object.keys(postsByYear).map(Number).sort((a, b) => b - a);
           {postsByYear[year].map((post, index) => (
             <a 
               href={`/posts/${post.slug}`}
+              data-category={post.data.category || 'tech'}
               class="group relative grid md:grid-cols-[1fr_2fr] gap-6 md:gap-8 p-6 md:p-8 rounded-2xl border bg-card/50 backdrop-blur-sm transition-all duration-300 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-1 animate-fade-in"
               style={`animation-delay: ${(yearIndex * 100) + (index * 50)}ms`}
             >
               <!-- Left: Meta -->
               <div class="flex flex-row md:flex-col justify-between md:justify-start gap-4">
-                <time class="text-sm text-muted-foreground">{formatDate(post.data.pubDate)}</time>
+                <div class="space-y-2">
+                  <time class="text-sm text-muted-foreground">{formatDate(post.data.pubDate)}</time>
+                  
+                  <!-- 分类标签 -->
+                  <div class="hidden md:flex items-center gap-1.5 text-xs">
+                    <span>{CATEGORIES[post.data.category as keyof typeof CATEGORIES]?.icon || '📝'}</span>
+                    <span class="text-muted-foreground">{CATEGORIES[post.data.category as keyof typeof CATEGORIES]?.name || '技术'}</span>
+                  </div>
+                </div>
                 
                 {post.data.featured && (
                   <span class="inline-flex items-center gap-1 text-xs font-medium text-primary">
@@ -75,6 +133,12 @@ const years = Object.keys(postsByYear).map(Number).sort((a, b) => b - a);
               
               <!-- Right: Content -->
               <div class="space-y-4">
+                <!-- 移动端分类标签 -->
+                <div class="flex md:hidden items-center gap-2 text-xs text-muted-foreground">
+                  <span>{CATEGORIES[post.data.category as keyof typeof CATEGORIES]?.icon || '📝'}</span>
+                  <span>{CATEGORIES[post.data.category as keyof typeof CATEGORIES]?.name || '技术'}</span>
+                </div>
+                
                 <h2 class="text-xl md:text-2xl font-bold tracking-tight group-hover:text-primary transition-colors line-clamp-2">
                   {post.data.title}
                 </h2>
@@ -110,7 +174,7 @@ const years = Object.keys(postsByYear).map(Number).sort((a, b) => b - a);
     ))}
     
     {posts.length === 0 && (
-      <div class="text-center py-32">
+      <div class="text-center py-32" id="emptyState">
         <div class="inline-flex h-24 w-24 items-center justify-center rounded-full bg-muted mb-8">
           <svg class="h-12 w-12 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -122,3 +186,75 @@ const years = Object.keys(postsByYear).map(Number).sort((a, b) => b - a);
     )}
   </section>
 </Base>
+
+<script>
+  // 客户端分类筛选
+  document.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const category = urlParams.get('category');
+    
+    if (category) {
+      // 更新标题
+      const categoryNames: Record<string, { name: string; icon: string; desc: string }> = {
+        tech: { name: '技术', icon: '💻', desc: '编程、开发、技术教程' },
+        ai: { name: 'AI', icon: '🤖', desc: '人工智能、机器学习、大模型' },
+        life: { name: '生活', icon: '🌿', desc: '生活随笔、感悟' },
+        tools: { name: '工具', icon: '🛠️', desc: '效率工具、软件推荐' },
+        tutorial: { name: '教程', icon: '📚', desc: '详细教程、指南' },
+        thoughts: { name: '思考', icon: '💭', desc: '观点、思考、评论' },
+      };
+      
+      const catInfo = categoryNames[category];
+      if (catInfo) {
+        const titleEl = document.querySelector('h1');
+        const descEl = document.querySelector('h1 + p');
+        if (titleEl) {
+          titleEl.innerHTML = `<span class="text-5xl md:text-6xl mr-4">${catInfo.icon}</span>${catInfo.name}文章`;
+        }
+        
+        // 隐藏不匹配的文章
+        const articles = document.querySelectorAll('[data-category]');
+        let visibleCount = 0;
+        articles.forEach((article) => {
+          const articleCat = article.getAttribute('data-category');
+          if (articleCat !== category) {
+            (article as HTMLElement).style.display = 'none';
+          } else {
+            visibleCount++;
+          }
+        });
+        
+        if (descEl) {
+          descEl.textContent = `${catInfo.desc} · 共 ${visibleCount} 篇`;
+        }
+        
+        // 更新年份分组（隐藏空的年份）
+        document.querySelectorAll('[data-year-group]').forEach((group) => {
+          const visibleInGroup = group.querySelectorAll('[data-category]:not([style*="display: none"])').length;
+          if (visibleInGroup === 0) {
+            (group as HTMLElement).style.display = 'none';
+          }
+        });
+        
+        // 更新筛选器高亮
+        document.querySelectorAll('[data-filter]').forEach((btn) => {
+          const btnCat = btn.getAttribute('data-filter');
+          btn.classList.remove('bg-foreground', 'text-background', 'bg-primary', 'text-primary-foreground');
+          btn.classList.add('bg-card', 'border');
+          
+          if (btnCat === category) {
+            btn.classList.remove('bg-card', 'border');
+            btn.classList.add('bg-primary', 'text-primary-foreground');
+          }
+        });
+        
+        // 移除"全部"的高亮
+        const allBtn = document.querySelector('[data-filter="all"]');
+        if (allBtn) {
+          allBtn.classList.remove('bg-foreground', 'text-background');
+          allBtn.classList.add('bg-card', 'border');
+        }
+      }
+    }
+  });
+</script>

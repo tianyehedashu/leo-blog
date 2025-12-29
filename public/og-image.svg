@@ -1,0 +1,48 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="1200" height="630" fill="#0a0a0a"/>
+  
+  <!-- 网格背景 -->
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#22c55e" stroke-width="0.5" opacity="0.1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  
+  <!-- 渐变光晕 -->
+  <circle cx="200" cy="500" r="300" fill="#22c55e" opacity="0.1" filter="blur(100px)"/>
+  <circle cx="1000" cy="130" r="200" fill="#22c55e" opacity="0.08" filter="blur(80px)"/>
+  
+  <!-- Logo 圆形 -->
+  <circle cx="600" cy="220" r="80" fill="url(#logoGradient)"/>
+  <defs>
+    <linearGradient id="logoGradient" x1="520" y1="140" x2="680" y2="300" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#22c55e"/>
+      <stop offset="1" stop-color="#16a34a"/>
+    </linearGradient>
+  </defs>
+  <text x="600" y="245" font-family="Inter, system-ui, sans-serif" font-size="72" font-weight="700" fill="white" text-anchor="middle">L</text>
+  
+  <!-- 标题 -->
+  <text x="600" y="360" font-family="Inter, system-ui, sans-serif" font-size="56" font-weight="700" fill="white" text-anchor="middle">Leo's Blog</text>
+  
+  <!-- 副标题 -->
+  <text x="600" y="420" font-family="Inter, system-ui, sans-serif" font-size="24" fill="#a1a1aa" text-anchor="middle">探索 AI 与技术，分享思考与哲思</text>
+  
+  <!-- 标签 -->
+  <g transform="translate(600, 480)">
+    <rect x="-180" y="-15" width="90" height="30" rx="15" fill="#22c55e" opacity="0.2"/>
+    <text x="-135" y="5" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#22c55e" text-anchor="middle">AI Native</text>
+    
+    <rect x="-70" y="-15" width="110" height="30" rx="15" fill="#22c55e" opacity="0.2"/>
+    <text x="-15" y="5" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#22c55e" text-anchor="middle">Vibe Coding</text>
+    
+    <rect x="60" y="-15" width="120" height="30" rx="15" fill="#22c55e" opacity="0.2"/>
+    <text x="120" y="5" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#22c55e" text-anchor="middle">Think Different</text>
+  </g>
+  
+  <!-- 网址 -->
+  <text x="600" y="580" font-family="Inter, system-ui, sans-serif" font-size="18" fill="#71717a" text-anchor="middle">blog.leodennis.top</text>
+</svg>
+

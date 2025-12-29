@@ -1,7 +1,10 @@
 ---
 import Base from './Base.astro';
 import ShareButtons from '@/components/ShareButtons.astro';
+import RelatedPosts from '@/components/RelatedPosts.astro';
+import PostNavigation from '@/components/PostNavigation.astro';
 import { formatDate } from '@/lib/utils';
+import { CATEGORIES } from '@/content/config';
 
 interface Props {
   title: string;
@@ -9,14 +12,91 @@ interface Props {
   pubDate: Date;
   updatedDate?: Date;
   tags?: string[];
+  category?: string;
   heroImage?: string;
+  slug: string;
 }
 
-const { title, description, pubDate, updatedDate, tags = [], heroImage } = Astro.props;
+const { title, description, pubDate, updatedDate, tags = [], category = 'tech', heroImage, slug } = Astro.props;
+const categoryInfo = CATEGORIES[category as keyof typeof CATEGORIES] || CATEGORIES.tech;
+
+// 构建 JSON-LD 结构化数据
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": title,
+  "description": description,
+  "image": heroImage ? new URL(heroImage, Astro.site).toString() : new URL('/og-image.png', Astro.site).toString(),
+  "datePublished": pubDate.toISOString(),
+  "dateModified": (updatedDate || pubDate).toISOString(),
+  "author": {
+    "@type": "Person",
+    "name": "Leo",
+    "url": new URL('/about', Astro.site).toString()
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Leo's Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": new URL('/favicon.svg', Astro.site).toString()
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": Astro.url.href
+  },
+  "keywords": tags.join(', ')
+};
+
+// 面包屑结构化数据
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": new URL('/', Astro.site).toString()
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "文章",
+      "item": new URL('/posts', Astro.site).toString()
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": title,
+      "item": Astro.url.href
+    }
+  ]
+};
 ---
 
-<Base title={title} description={description} image={heroImage}>
-  <article>
+<Base 
+  title={title} 
+  description={description} 
+  image={heroImage}
+  type="article"
+  publishedTime={pubDate}
+  modifiedTime={updatedDate}
+  tags={tags}
+>
+  <!-- JSON-LD 结构化数据 -->
+  <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  
+  <article itemscope itemtype="https://schema.org/Article">
+    <!-- 隐藏的语义化元数据 -->
+    <meta itemprop="headline" content={title} />
+    <meta itemprop="description" content={description} />
+    <meta itemprop="datePublished" content={pubDate.toISOString()} />
+    {updatedDate && <meta itemprop="dateModified" content={updatedDate.toISOString()} />}
+    <meta itemprop="author" content="Leo" />
+    
     <!-- Hero Header - 全宽沉浸式 -->
     <header class="relative py-16 md:py-24 lg:py-32 overflow-hidden">
       <!-- 背景 -->
@@ -25,16 +105,27 @@ const { title, description, pubDate, updatedDate, tags = [], heroImage } = Astro
       
       <div class="relative w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20">
         <div class="max-w-4xl">
-          <!-- Tags -->
-          {tags.length > 0 && (
-            <div class="flex flex-wrap gap-3 mb-6 animate-fade-in">
-              {tags.map((tag) => (
-                <span class="inline-flex items-center rounded-full border border-primary/20 bg-primary/5 text-primary px-4 py-1.5 text-sm font-medium">
-                  {tag}
-                </span>
-              ))}
-            </div>
-          )}
+          <!-- Category & Tags -->
+          <div class="flex flex-wrap items-center gap-3 mb-6 animate-fade-in">
+            <!-- 分类 -->
+            <a 
+              href={`/posts?category=${category}`}
+              class="inline-flex items-center gap-1.5 rounded-full bg-primary/10 text-primary px-4 py-1.5 text-sm font-medium hover:bg-primary/20 transition-colors"
+            >
+              <span>{categoryInfo.icon}</span>
+              {categoryInfo.name}
+            </a>
+            
+            {/* 标签 */}
+            {tags.slice(0, 3).map((tag) => (
+              <span class="inline-flex items-center rounded-full border border-border/50 bg-card/50 text-muted-foreground px-3 py-1 text-sm">
+                {tag}
+              </span>
+            ))}
+            {tags.length > 3 && (
+              <span class="text-sm text-muted-foreground">+{tags.length - 3}</span>
+            )}
+          </div>
           
           <!-- Title -->
           <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] mb-8 animate-fade-in delay-100">
@@ -43,19 +134,19 @@ const { title, description, pubDate, updatedDate, tags = [], heroImage } = Astro
           
           <!-- Meta -->
           <div class="flex flex-wrap items-center gap-6 text-muted-foreground animate-fade-in delay-200">
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3" itemprop="author" itemscope itemtype="https://schema.org/Person">
               <div class="h-10 w-10 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
                 <span class="text-primary-foreground font-bold">L</span>
               </div>
               <div>
-                <p class="font-medium text-foreground">Leo</p>
+                <p class="font-medium text-foreground" itemprop="name">Leo</p>
               </div>
             </div>
             
             <div class="hidden sm:block w-px h-8 bg-border"></div>
             
             <div class="flex flex-wrap items-center gap-4 text-sm">
-              <time datetime={pubDate.toISOString()} class="flex items-center gap-2">
+              <time datetime={pubDate.toISOString()} itemprop="datePublished" class="flex items-center gap-2">
                 <svg class="h-4 w-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
@@ -63,7 +154,7 @@ const { title, description, pubDate, updatedDate, tags = [], heroImage } = Astro
               </time>
               
               {updatedDate && (
-                <time datetime={updatedDate.toISOString()} class="flex items-center gap-2">
+                <time datetime={updatedDate.toISOString()} itemprop="dateModified" class="flex items-center gap-2">
                   <svg class="h-4 w-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                   </svg>
@@ -83,7 +174,9 @@ const { title, description, pubDate, updatedDate, tags = [], heroImage } = Astro
           <img 
             src={heroImage} 
             alt={title}
+            itemprop="image"
             class="w-full aspect-[21/9] object-cover"
+            loading="eager"
           />
           <div class="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent"></div>
         </div>
@@ -91,17 +184,18 @@ const { title, description, pubDate, updatedDate, tags = [], heroImage } = Astro
     )}
     
     <!-- Content - 宽屏阅读 -->
-    <div class="w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20 pb-16">
+    <div class="w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20">
       <div class="grid lg:grid-cols-[1fr_280px] gap-12 lg:gap-16">
         <!-- Main Content -->
         <div class="min-w-0">
-          <div class="prose-custom max-w-none animate-fade-in delay-300">
+          <div class="prose-custom max-w-none animate-fade-in delay-300" itemprop="articleBody">
             <slot />
           </div>
           
-          <!-- 文章尾部 - 极简 -->
-          <footer class="mt-20 pt-6 border-t">
-            <div class="flex items-center justify-between">
+          <!-- 文章尾部 -->
+          <footer class="mt-16 space-y-12">
+            <!-- 分享和返回 -->
+            <div class="flex items-center justify-between pt-6 border-t">
               <a 
                 href="/posts" 
                 class="group inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
@@ -114,14 +208,71 @@ const { title, description, pubDate, updatedDate, tags = [], heroImage } = Astro
               
               <ShareButtons title={title} />
             </div>
+            
+            <!-- 上一篇/下一篇导航 -->
+            <PostNavigation currentSlug={slug} />
           </footer>
         </div>
         
-        <!-- Sidebar - TOC -->
+        <!-- Sidebar -->
         <aside class="hidden lg:block">
-          <div class="sticky top-28 space-y-8">
+          <div class="sticky top-28 space-y-6">
+            <!-- 当前分类 -->
+            <div class="rounded-2xl border bg-card/50 p-5 space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-xl">
+                  {categoryInfo.icon}
+                </div>
+                <div>
+                  <p class="font-medium">{categoryInfo.name}</p>
+                  <p class="text-xs text-muted-foreground">{categoryInfo.description}</p>
+                </div>
+              </div>
+              <a 
+                href={`/posts?category=${category}`}
+                class="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+              >
+                查看更多 →
+              </a>
+            </div>
+            
+            <!-- 分类导航 -->
+            <div class="space-y-3">
+              <h3 class="text-sm font-medium text-muted-foreground">探索分类</h3>
+              <div class="grid grid-cols-2 gap-2">
+                {Object.entries(CATEGORIES).map(([key, cat]) => (
+                  <a 
+                    href={`/posts?category=${key}`}
+                    class:list={[
+                      "flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all",
+                      key === category 
+                        ? "bg-primary/10 text-primary" 
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    ]}
+                  >
+                    <span>{cat.icon}</span>
+                    <span>{cat.name}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+            
+            <!-- 标签 -->
+            {tags.length > 0 && (
+              <div class="space-y-3">
+                <h3 class="text-sm font-medium text-muted-foreground">文章标签</h3>
+                <div class="flex flex-wrap gap-2">
+                  {tags.map((tag) => (
+                    <span class="rounded-full border border-border/50 px-3 py-1 text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors cursor-default">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            
             <!-- Author Card -->
-            <div class="rounded-2xl border bg-card/50 p-5 space-y-3">
+            <div class="rounded-2xl border bg-gradient-to-br from-card to-card/50 p-5 space-y-3">
               <div class="flex items-center gap-3">
                 <div class="h-10 w-10 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
                   <span class="text-primary-foreground font-bold">L</span>
@@ -138,23 +289,19 @@ const { title, description, pubDate, updatedDate, tags = [], heroImage } = Astro
                 关于我 →
               </a>
             </div>
-            
-            <!-- Tags -->
-            {tags.length > 0 && (
-              <div class="space-y-3">
-                <h3 class="text-sm font-medium text-muted-foreground">相关主题</h3>
-                <div class="flex flex-wrap gap-2">
-                  {tags.map((tag) => (
-                    <span class="rounded-full border border-border/50 px-3 py-1 text-xs text-muted-foreground">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         </aside>
       </div>
+    </div>
+    
+    <!-- 相关文章推荐 - 全宽 -->
+    <div class="w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-20 pb-16">
+      <RelatedPosts 
+        currentSlug={slug} 
+        currentTags={tags} 
+        currentCategory={category}
+        limit={4}
+      />
     </div>
   </article>
 </Base>

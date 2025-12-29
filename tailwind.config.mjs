@@ -8,8 +8,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'Noto Sans SC', ...defaultTheme.fontFamily.sans],
-        mono: ['JetBrains Mono', ...defaultTheme.fontFamily.mono],
+        sans: ['Geist', 'Noto Sans SC', ...defaultTheme.fontFamily.sans],
+        serif: ['Instrument Serif', 'Noto Serif SC', ...defaultTheme.fontFamily.serif],
+        mono: ['JetBrains Mono', 'SF Mono', ...defaultTheme.fontFamily.mono],
       },
       
       colors: {

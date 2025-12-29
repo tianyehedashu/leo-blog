@@ -1,0 +1,195 @@
+---
+/**
+ * 相关文章推荐组件
+ * 基于分类和标签智能推荐
+ */
+import { getCollection } from 'astro:content';
+import { formatDate } from '@/lib/utils';
+import { CATEGORIES } from '@/content/config';
+
+interface Props {
+  currentSlug: string;
+  currentTags?: string[];
+  currentCategory?: string;
+  limit?: number;
+}
+
+const { currentSlug, currentTags = [], currentCategory = 'tech', limit = 3 } = Astro.props;
+
+// 获取所有已发布文章
+const allPosts = (await getCollection('posts'))
+  .filter(post => !post.data.draft && post.slug !== currentSlug)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+// 智能推荐算法：分类优先，标签匹配加权
+function getRelatedPosts() {
+  const scored = allPosts.map(post => {
+    let score = 0;
+    
+    // 同分类 +10
+    if (post.data.category === currentCategory) {
+      score += 10;
+    }
+    
+    // 每个匹配的标签 +3
+    const matchingTags = post.data.tags?.filter(tag => currentTags.includes(tag)) || [];
+    score += matchingTags.length * 3;
+    
+    // 精选文章 +2
+    if (post.data.featured) {
+      score += 2;
+    }
+    
+    // 时间衰减（30天内 +1）
+    const daysDiff = (Date.now() - post.data.pubDate.valueOf()) / (1000 * 60 * 60 * 24);
+    if (daysDiff < 30) {
+      score += 1;
+    }
+    
+    return { post, score, matchingTags };
+  });
+  
+  return scored
+    .filter(item => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit);
+}
+
+const relatedPosts = getRelatedPosts();
+const categoryInfo = CATEGORIES[currentCategory as keyof typeof CATEGORIES] || CATEGORIES.tech;
+
+// 如果相关文章不足，用最新文章补充
+const latestPosts = relatedPosts.length < limit 
+  ? allPosts.filter(p => !relatedPosts.find(r => r.post.slug === p.slug)).slice(0, limit - relatedPosts.length)
+  : [];
+---
+
+{(relatedPosts.length > 0 || latestPosts.length > 0) && (
+  <section class="relative py-16 md:py-24 overflow-hidden">
+    <!-- 背景装饰 -->
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-primary/[0.02] to-transparent pointer-events-none"></div>
+    
+    <div class="relative">
+      <!-- 标题 -->
+      <div class="flex items-center gap-4 mb-10">
+        <div class="h-px flex-1 bg-gradient-to-r from-border to-transparent"></div>
+        <h2 class="text-sm font-medium text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+          <span class="text-lg">{categoryInfo.icon}</span>
+          继续探索
+        </h2>
+        <div class="h-px flex-1 bg-gradient-to-l from-border to-transparent"></div>
+      </div>
+      
+      <!-- 文章网格 -->
+      <div class="grid gap-4 md:gap-6">
+        {relatedPosts.map(({ post, matchingTags }, index) => (
+          <a 
+            href={`/posts/${post.slug}`}
+            class="group relative flex flex-col sm:flex-row gap-4 sm:gap-6 p-4 sm:p-6 rounded-2xl border border-transparent bg-card/30 backdrop-blur-sm transition-all duration-300 hover:border-primary/30 hover:bg-card/60 hover:shadow-lg hover:shadow-primary/5"
+            style={`animation-delay: ${index * 100}ms`}
+          >
+            <!-- 序号装饰 -->
+            <div class="hidden sm:flex items-center justify-center w-12 h-12 rounded-xl bg-primary/5 text-primary/30 font-bold text-lg group-hover:bg-primary/10 group-hover:text-primary/50 transition-all shrink-0">
+              {String(index + 1).padStart(2, '0')}
+            </div>
+            
+            <!-- 内容 -->
+            <div class="flex-1 min-w-0 space-y-2">
+              <div class="flex items-center gap-3 text-xs text-muted-foreground">
+                <span class="inline-flex items-center gap-1">
+                  <span>{CATEGORIES[post.data.category as keyof typeof CATEGORIES]?.icon || '📝'}</span>
+                  <span>{CATEGORIES[post.data.category as keyof typeof CATEGORIES]?.name || '技术'}</span>
+                </span>
+                <span>·</span>
+                <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                {matchingTags.length > 0 && (
+                  <>
+                    <span>·</span>
+                    <span class="text-primary">{matchingTags.length} 个相关标签</span>
+                  </>
+                )}
+              </div>
+              
+              <h3 class="text-lg font-semibold tracking-tight line-clamp-1 group-hover:text-primary transition-colors">
+                {post.data.title}
+              </h3>
+              
+              <p class="text-sm text-muted-foreground line-clamp-2">
+                {post.data.description}
+              </p>
+            </div>
+            
+            <!-- 箭头 -->
+            <div class="hidden sm:flex items-center">
+              <svg class="w-5 h-5 text-muted-foreground/30 group-hover:text-primary group-hover:translate-x-1 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+              </svg>
+            </div>
+          </a>
+        ))}
+        
+        {/* 最新文章补充 */}
+        {latestPosts.map((post, index) => (
+          <a 
+            href={`/posts/${post.slug}`}
+            class="group relative flex flex-col sm:flex-row gap-4 sm:gap-6 p-4 sm:p-6 rounded-2xl border border-transparent bg-card/30 backdrop-blur-sm transition-all duration-300 hover:border-primary/30 hover:bg-card/60 hover:shadow-lg hover:shadow-primary/5"
+          >
+            <div class="hidden sm:flex items-center justify-center w-12 h-12 rounded-xl bg-muted/50 text-muted-foreground/30 font-bold text-lg group-hover:bg-primary/10 group-hover:text-primary/50 transition-all shrink-0">
+              {String(relatedPosts.length + index + 1).padStart(2, '0')}
+            </div>
+            
+            <div class="flex-1 min-w-0 space-y-2">
+              <div class="flex items-center gap-3 text-xs text-muted-foreground">
+                <span class="inline-flex items-center gap-1">
+                  <span>{CATEGORIES[post.data.category as keyof typeof CATEGORIES]?.icon || '📝'}</span>
+                  <span>{CATEGORIES[post.data.category as keyof typeof CATEGORIES]?.name || '技术'}</span>
+                </span>
+                <span>·</span>
+                <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+              </div>
+              
+              <h3 class="text-lg font-semibold tracking-tight line-clamp-1 group-hover:text-primary transition-colors">
+                {post.data.title}
+              </h3>
+              
+              <p class="text-sm text-muted-foreground line-clamp-2">
+                {post.data.description}
+              </p>
+            </div>
+            
+            <div class="hidden sm:flex items-center">
+              <svg class="w-5 h-5 text-muted-foreground/30 group-hover:text-primary group-hover:translate-x-1 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+              </svg>
+            </div>
+          </a>
+        ))}
+      </div>
+      
+      <!-- 查看更多 -->
+      <div class="mt-10 flex items-center justify-center gap-4">
+        <a 
+          href={`/posts?category=${currentCategory}`}
+          class="group inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
+        >
+          <span class="text-base">{categoryInfo.icon}</span>
+          更多{categoryInfo.name}文章
+          <svg class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+          </svg>
+        </a>
+        <span class="text-border">|</span>
+        <a 
+          href="/posts"
+          class="group inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+        >
+          浏览全部
+          <svg class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+)}
+
