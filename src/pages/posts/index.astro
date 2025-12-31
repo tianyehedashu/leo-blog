@@ -13,13 +13,18 @@ const allPosts = (await getCollection('posts'))
 
 // 应用分类过滤
 const posts = categoryFilter 
-  ? allPosts.filter(post => post.data.category === categoryFilter)
+  ? allPosts.filter(post => {
+      const categories = Array.isArray(post.data.category) ? post.data.category : [post.data.category];
+      return categories.includes(categoryFilter);
+    })
   : allPosts;
 
 // 统计各分类文章数
 const categoryCounts = allPosts.reduce((acc, post) => {
-  const cat = post.data.category || 'tech';
-  acc[cat] = (acc[cat] || 0) + 1;
+  const categories = Array.isArray(post.data.category) ? post.data.category : [post.data.category || 'tech'];
+  categories.forEach(cat => {
+    acc[cat] = (acc[cat] || 0) + 1;
+  });
   return acc;
 }, {} as Record<string, number>);
 
@@ -121,10 +126,20 @@ const currentCategory = categoryFilter ? CATEGORIES[categoryFilter as keyof type
                 <!-- Content -->
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center gap-2 mb-1">
-                    <span class="text-xs text-muted-foreground">
-                      {CATEGORIES[post.data.category as keyof typeof CATEGORIES]?.icon || '📝'}
-                      {CATEGORIES[post.data.category as keyof typeof CATEGORIES]?.name || '技术'}
-                    </span>
+                    {Array.isArray(post.data.category) 
+                      ? post.data.category.map((cat) => (
+                          <span class="text-xs text-muted-foreground">
+                            {CATEGORIES[cat as keyof typeof CATEGORIES]?.icon || '📝'}
+                            {CATEGORIES[cat as keyof typeof CATEGORIES]?.name || '技术'}
+                          </span>
+                        ))
+                      : (
+                          <span class="text-xs text-muted-foreground">
+                            {CATEGORIES[post.data.category as keyof typeof CATEGORIES]?.icon || '📝'}
+                            {CATEGORIES[post.data.category as keyof typeof CATEGORIES]?.name || '技术'}
+                          </span>
+                        )
+                    }
                   </div>
                   <h2 class="text-base font-semibold tracking-tight group-hover:text-primary transition-colors mb-1">
                     {post.data.title}

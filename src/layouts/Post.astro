@@ -11,13 +11,15 @@ interface Props {
   pubDate: Date;
   updatedDate?: Date;
   tags?: string[];
-  category?: string;
+  category?: string | string[];
   heroImage?: string;
   slug: string;
 }
 
-const { title, description, pubDate, updatedDate, tags = [], category = 'tech', heroImage, slug } = Astro.props;
-const categoryInfo = CATEGORIES[category as keyof typeof CATEGORIES] || CATEGORIES.tech;
+const { title, description, pubDate, updatedDate, tags = [], category = ['tech'], heroImage, slug } = Astro.props;
+const categories = Array.isArray(category) ? category : [category];
+const primaryCategory = categories[0] || 'tech';
+const categoryInfo = CATEGORIES[primaryCategory as keyof typeof CATEGORIES] || CATEGORIES.tech;
 
 // 构建 JSON-LD 结构化数据
 const articleSchema = {
@@ -103,13 +105,20 @@ const breadcrumbSchema = {
         <nav class="flex items-center gap-2 mb-6 text-sm text-muted-foreground">
           <a href="/posts" class="hover:text-foreground transition-colors">文章</a>
           <span class="text-border">/</span>
-          <a 
-            href={`/posts?category=${category}`}
-            class="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
-          >
-            <span>{categoryInfo.icon}</span>
-            <span>{categoryInfo.name}</span>
-          </a>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            {categories.map((cat, index) => (
+              <>
+                {index > 0 && <span class="text-border/50">,</span>}
+                <a 
+                  href={`/posts?category=${cat}`}
+                  class="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
+                >
+                  <span>{CATEGORIES[cat as keyof typeof CATEGORIES]?.icon || '📝'}</span>
+                  <span>{CATEGORIES[cat as keyof typeof CATEGORIES]?.name || '技术'}</span>
+                </a>
+              </>
+            ))}
+          </div>
         </nav>
         
         <!-- Title -->

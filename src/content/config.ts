@@ -21,7 +21,7 @@ const posts = defineCollection({
     updatedDate: z.coerce.date().optional(),
     heroImage: z.string().optional(),
     tags: z.array(z.string()).default([]),
-    category: z.enum(['tech', 'ai', 'life', 'tools', 'tutorial', 'thoughts']).default('tech'),
+    category: z.array(z.enum(['tech', 'ai', 'life', 'tools', 'tutorial', 'thoughts'])).default(['tech']),
     draft: z.boolean().default(false),
     featured: z.boolean().default(false),
   }),

@@ -74,7 +74,10 @@ export async function listPosts(options = {}) {
       posts = posts.filter(p => p.featured === featured);
     }
     if (category) {
-      posts = posts.filter(p => p.category === category);
+      posts = posts.filter(p => {
+        const categories = Array.isArray(p.category) ? p.category : [p.category];
+        return categories.includes(category);
+      });
     }
     
     // 按日期排序（最新在前）
@@ -147,7 +150,7 @@ export async function createPost(postData, options = {}) {
     description,
     content,
     tags = [],
-    category = 'tech',
+    category = ['tech'],
     heroImage,
     featured = false,
     draft = false,
@@ -157,8 +160,10 @@ export async function createPost(postData, options = {}) {
   } = postData;
   
   // 验证分类
-  if (category && !CATEGORIES[category]) {
-    throw createError(400, `无效的分类 "${category}"，可选: ${Object.keys(CATEGORIES).join(', ')}`);
+  const categories = Array.isArray(category) ? category : [category];
+  const invalidCategories = categories.filter(cat => !CATEGORIES[cat]);
+  if (invalidCategories.length > 0) {
+    throw createError(400, `无效的分类 "${invalidCategories.join(', ')}"，可选: ${Object.keys(CATEGORIES).join(', ')}`);
   }
 
   const {
@@ -295,7 +300,7 @@ export async function updatePost(slug, updateData, options = {}) {
     description = existing.frontmatter.description,
     content = existing.content,
     tags = existing.frontmatter.tags,
-    category = existing.frontmatter.category || 'tech',
+    category = existing.frontmatter.category || ['tech'],
     heroImage = existing.frontmatter.heroImage,
     featured = existing.frontmatter.featured,
     draft = existing.frontmatter.draft,
@@ -303,8 +308,10 @@ export async function updatePost(slug, updateData, options = {}) {
   } = updateData;
   
   // 验证分类
-  if (category && !CATEGORIES[category]) {
-    throw createError(400, `无效的分类 "${category}"，可选: ${Object.keys(CATEGORIES).join(', ')}`);
+  const categories = Array.isArray(category) ? category : [category];
+  const invalidCategories = categories.filter(cat => !CATEGORIES[cat]);
+  if (invalidCategories.length > 0) {
+    throw createError(400, `无效的分类 "${invalidCategories.join(', ')}"，可选: ${Object.keys(CATEGORIES).join(', ')}`);
   }
   
   // 生成新的 SEO 元数据
